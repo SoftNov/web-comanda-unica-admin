@@ -16,10 +16,10 @@ interface ValueCard {
 })
 export class ValueProposalComponent {
   readonly cards: ValueCard[] = [
-    { icon: 'money_off', label: 'Sem mensalidade' },
+    { icon: 'money_off', label: 'Grátis até 5 mesas' },
     { icon: 'link_off', label: 'Sem fidelidade' },
     { icon: 'groups', label: 'Sem limite de usuários' },
-    { icon: 'table_bar', label: 'Sem limite de mesas' },
+    { icon: 'restaurant_menu', label: 'Sem limite de produtos' },
     { icon: 'receipt_long', label: 'Sem limite de comandas' },
     { icon: 'cloud_done', label: '100% Cloud' }
   ];

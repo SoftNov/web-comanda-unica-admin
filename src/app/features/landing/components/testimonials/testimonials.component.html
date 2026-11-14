@@ -17,7 +17,7 @@
         @for (t of testimonials; track t.name) {
           @if ($index === activeIndex()) {
             <article class="testimonials__card card">
-              <div class="testimonials__stars" aria-label="Avaliação de 5 de 5 estrelas">
+              <div class="testimonials__stars" role="img" aria-label="Avaliação de 5 de 5 estrelas">
                 @for (star of [1, 2, 3, 4, 5]; track star) {
                   <span class="material-icons" aria-hidden="true">star</span>
                 }

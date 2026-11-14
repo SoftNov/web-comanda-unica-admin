@@ -15,11 +15,11 @@ interface ComparisonRow {
 })
 export class ComparisonComponent {
   readonly rows: ComparisonRow[] = [
-    { others: 'Mensalidade fixa', ours: 'Pague apenas pelo uso' },
+    { others: 'Mensalidade desde o primeiro dia', ours: 'Grátis até 5 mesas' },
     { others: 'Limite de usuários', ours: 'Usuários ilimitados' },
-    { others: 'Limite de mesas', ours: 'Mesas ilimitadas' },
-    { others: 'Planos diferentes', ours: 'Mesmo plano para todos' },
-    { others: 'Upgrade obrigatório', ours: 'Sem upgrade' },
-    { others: 'Cobrança mesmo sem movimento', ours: 'Sem uso, sem cobrança' }
+    { others: 'Limite de comandas', ours: 'Comandas ilimitadas' },
+    { others: 'Funcionalidades bloqueadas por plano', ours: 'Todas as funcionalidades em qualquer plano' },
+    { others: 'Percentual sobre as vendas', ours: 'Sem percentual sobre as vendas' },
+    { others: 'Fidelidade e multa de cancelamento', ours: 'Sem fidelidade' }
   ];
 }

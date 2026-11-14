@@ -34,7 +34,7 @@ export class TestimonialsComponent {
       role: 'Gerente Geral',
       company: 'Hamburgueria Modelo',
       quote:
-        'Depoimento ilustrativo: o modelo de pagamento por uso fez total sentido para a sazonalidade do nosso movimento. Nos dias mais fracos, simplesmente pagamos menos.'
+        'Depoimento ilustrativo: começamos no plano grátis com poucas mesas e só passamos a pagar quando o movimento cresceu. Sem surpresa na conta.'
     },
     {
       initials: 'CD',

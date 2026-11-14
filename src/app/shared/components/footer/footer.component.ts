@@ -8,6 +8,8 @@ interface FooterLink {
   fragment?: string;
   /** Standalone route (e.g. '/termos-de-uso'). Mutually exclusive with `fragment`. */
   route?: string;
+  /** External URL (e.g. the content site). */
+  href?: string;
 }
 
 interface FooterLinkGroup {
@@ -37,6 +39,9 @@ export class FooterComponent {
     {
       title: 'Empresa',
       links: [
+        { label: 'Blog', href: 'https://blog.comandaunica.com.br' },
+        { label: 'Comanda digital para bar', href: 'https://blog.comandaunica.com.br/comanda-digital-para-bar' },
+        { label: 'Comanda digital para restaurante', href: 'https://blog.comandaunica.com.br/comanda-digital-para-restaurante' },
         { label: 'Contato', fragment: 'contato' }
       ]
     },
@@ -50,9 +55,7 @@ export class FooterComponent {
   ];
 
   readonly socials: { label: string; icon: SocialIconName; href: string }[] = [
-    { label: 'Instagram', icon: 'instagram', href: '#' },
-    { label: 'Facebook', icon: 'facebook', href: '#' },
-    { label: 'LinkedIn', icon: 'linkedin', href: '#' },
-    { label: 'WhatsApp', icon: 'whatsapp', href: '#' }
+    // Só perfis que existem de verdade: link "#" é visto pelo Google como link quebrado.
+    { label: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/comandaunica/' }
   ];
 }

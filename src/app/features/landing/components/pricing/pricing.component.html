@@ -2,17 +2,28 @@
   <div class="container">
     <div class="section-heading section-heading--center" appScrollReveal="up">
       <span class="eyebrow">Modelo de cobrança</span>
-      <h2 class="section-title" style="margin-top: 16px;">Um modelo justo para qualquer restaurante</h2>
+      <h2 class="section-title" style="margin-top: 16px;">Comece grátis, pague quando crescer</h2>
       <p class="section-subtitle">
-        Uma assinatura mensal pelo número de mesas. Sem fidelidade: cancele quando quiser.
+        Grátis para até 5 mesas. Acima disso, assinatura mensal a partir de R$ 150. Sem fidelidade: cancele quando quiser.
       </p>
     </div>
 
     <div class="pricing__card card" appScrollReveal="up" [revealDelay]="100">
-      <div class="pricing__badge">Assinatura mensal</div>
+      <div class="pricing__plans">
+        <div class="pricing__plan">
+          <span class="pricing__plan-label">Até 5 mesas</span>
+          <strong class="pricing__plan-price">Grátis</strong>
+          <span class="pricing__plan-note">sem mensalidade</span>
+        </div>
+        <div class="pricing__plan pricing__plan--highlight">
+          <span class="pricing__plan-label">A partir de 6 mesas</span>
+          <strong class="pricing__plan-price"><small>a partir de</small> R$ 150<small>/mês</small></strong>
+          <span class="pricing__plan-note">valor acompanha o número de mesas</span>
+        </div>
+      </div>
 
       <p class="pricing__description">
-        O valor da mensalidade acompanha a quantidade de mesas do seu estabelecimento. O preço do cardápio é o que você define.
+        Todas as funcionalidades em qualquer plano. Sem percentual sobre as suas vendas.
       </p>
 
       <ul class="pricing__included">
@@ -24,7 +35,15 @@
         }
       </ul>
 
-      <a routerLink="/criar-conta" class="btn btn--success pricing__cta" appRipple>Criar minha conta</a>
+      <p class="pricing__fee">
+        <span class="material-icons" aria-hidden="true">info</span>
+        <span>
+          Pagamento pela comanda (Pix ou cartão no celular) é opcional. Quando ativado, o cliente paga uma taxa de
+          serviço de R$ 1,50 por pagamento, somada à conta.
+        </span>
+      </p>
+
+      <a routerLink="/criar-conta" class="btn btn--success pricing__cta" appRipple>Criar minha conta grátis</a>
     </div>
   </div>
 </section>

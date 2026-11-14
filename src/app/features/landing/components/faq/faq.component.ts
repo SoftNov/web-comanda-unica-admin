@@ -27,14 +27,19 @@ export class FaqComponent implements OnInit, OnDestroy {
         'Você cadastra seu estabelecimento, funcionários e produtos, imprime os QR Codes das mesas e começa a receber pedidos digitais em tempo real — tudo em uma única plataforma na nuvem.'
     },
     {
-      question: 'Existe mensalidade?',
+      question: 'Quanto custa?',
       answer:
-        'Sim. O Comanda Única é uma assinatura mensal, com valor de acordo com a quantidade de mesas do seu estabelecimento.'
+        'É grátis para estabelecimentos com até 5 mesas. Acima disso, a assinatura mensal começa em R$ 150 e acompanha a quantidade de mesas.'
     },
     {
       question: 'Como é feita a cobrança?',
       answer:
-        'A mensalidade é cobrada no cartão de crédito cadastrado na assinatura. Não há fidelidade: você pode cancelar quando quiser.'
+        'Até 5 mesas não há cobrança. Acima disso, a mensalidade é cobrada no cartão de crédito cadastrado na assinatura. Não há fidelidade: você pode cancelar quando quiser.'
+    },
+    {
+      question: 'Existe taxa sobre os pagamentos pela comanda?',
+      answer:
+        'O pagamento pela comanda (Pix ou cartão no celular do cliente) é opcional. Quando ativado, o cliente paga uma taxa de serviço de R$ 1,50 por pagamento, somada ao valor da conta. O Comanda Única não cobra percentual sobre as suas vendas.'
     },
     {
       question: 'Preciso instalar algum programa?',

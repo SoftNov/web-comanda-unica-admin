@@ -13,7 +13,7 @@ import { RippleDirective } from '../../../../shared/directives/ripple.directive'
 export class PricingComponent {
   readonly included: string[] = [
     'Usuários ilimitados',
-    'Mesas ilimitadas',
+    'Comandas ilimitadas',
     'Produtos ilimitados',
     'Empresas (conforme contrato)',
     'Atualizações automáticas',

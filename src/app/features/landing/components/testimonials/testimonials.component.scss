@@ -109,19 +109,32 @@
 .testimonials__dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   margin-top: 24px;
 
+
+  // Área de toque de 24px (mínimo recomendado); o ponto visível é desenhado no ::before.
   button {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0;
+    background: none;
     border: none;
     cursor: pointer;
-    transition: all var(--transition-fast);
 
-    &.is-active {
+    &::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-border-strong);
+      transition: all var(--transition-fast);
+    }
+
+    &.is-active::before {
       width: 22px;
       border-radius: var(--radius-full);
       background: var(--color-accent);

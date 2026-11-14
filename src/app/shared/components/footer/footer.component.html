@@ -6,7 +6,7 @@
         <span>Comanda<strong>Única</strong></span>
       </a>
       <p class="footer__tagline">
-        A comanda digital que faz seu restaurante crescer sem custos fixos. Pague apenas pelas comandas que você usa.
+        A comanda digital que faz seu restaurante crescer. Grátis até 5 mesas, sem fidelidade.
       </p>
       <ul class="footer__socials">
         @for (social of socials; track social.label) {
@@ -26,7 +26,9 @@
           <ul>
             @for (link of group.links; track link.label) {
               <li>
-                @if (link.route) {
+                @if (link.href) {
+                  <a [href]="link.href">{{ link.label }}</a>
+                } @else if (link.route) {
                   <a [routerLink]="link.route">{{ link.label }}</a>
                 } @else {
                   <a routerLink="/" [fragment]="link.fragment">{{ link.label }}</a>

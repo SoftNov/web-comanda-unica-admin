@@ -62,3 +62,68 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pricing__plans {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.pricing__plan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 16px;
+
+  &--highlight {
+    border-color: var(--color-accent);
+  }
+}
+
+.pricing__plan-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-gray);
+}
+
+.pricing__plan-price {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text);
+
+  small {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-gray);
+  }
+}
+
+.pricing__plan-note {
+  font-size: 0.8125rem;
+  color: var(--color-gray);
+}
+
+.pricing__fee {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 28px;
+  font-size: 0.875rem;
+  text-align: left;
+  color: var(--color-gray);
+
+  .material-icons {
+    font-size: 18px;
+    color: var(--color-accent);
+  }
+}
+
+@media (max-width: 640px) {
+  .pricing__plans {
+    grid-template-columns: 1fr;
+  }
+}

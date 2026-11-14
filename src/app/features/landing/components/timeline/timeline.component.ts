@@ -23,6 +23,6 @@ export class TimelineComponent {
     { icon: 'phone_iphone', title: 'Clientes iniciam comandas', description: 'O cliente abre a comanda digital direto pelo celular.' },
     { icon: 'bolt', title: 'Pedidos chegam automaticamente', description: 'Garçons e cozinha recebem tudo em tempo real.' },
     { icon: 'point_of_sale', title: 'Feche a conta', description: 'Divisão da conta e pagamento por Pix direto no celular.' },
-    { icon: 'payments', title: 'Pague somente pelas comandas utilizadas', description: 'Sem mensalidade fixa — a cobrança acompanha seu movimento.' }
+    { icon: 'payments', title: 'Comece grátis', description: 'Até 5 mesas sem pagar nada. Cresceu? Assinatura a partir de R$ 150/mês.' }
   ];
 }
