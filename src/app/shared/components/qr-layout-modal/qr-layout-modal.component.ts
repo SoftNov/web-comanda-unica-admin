@@ -8,7 +8,7 @@ import { RippleDirective } from '../../directives/ripple.directive';
 import { SocialIconComponent } from '../social-icon/social-icon.component';
 
 // "Personalizar QR Code": textos da plaquinha impressa das mesas e dos passes de consumo — observação
-// em cada lateral do QR (ex.: horário de funcionamento e cartões aceitos) e redes sociais embaixo.
+// lado a lado abaixo do QR (ex.: horário de funcionamento e cartões aceitos) e redes sociais embaixo.
 // Nome e logo vêm do cadastro da empresa. Aberto pelas telas Mesas e Passes de Consumo; a
 // pré-visualização é gerada pelo backend (mesmo desenho do PNG/PDF), sem salvar, a cada edição.
 @Component({

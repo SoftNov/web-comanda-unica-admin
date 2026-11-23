@@ -1,10 +1,30 @@
 :host {
   display: block;
-  max-width: 860px;
+  max-width: 1120px;
 }
 
+// Nesta página os campos não usam o espaçamento global (.field { margin-top }) — o alinhamento
+// é feito por grid/flex, para os inputs ficarem sempre na mesma linha.
+.field__hint {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.field__label {
+  display: block;
+}
+
+.form-alert {
+  margin-top: 0;
+  margin-bottom: 16px;
+  align-items: center;
+  line-height: 1.45;
+}
+
+// --- Cabeçalho -----------------------------------------------------------------
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .page-title {
@@ -14,37 +34,31 @@
 
 .page-subtitle {
   margin-top: 8px;
-  font-size: 1rem;
-}
-
-.field__hint {
-  font-size: 0.8125rem;
+  max-width: 760px;
+  font-size: 0.9375rem;
   color: var(--color-text-muted);
+  line-height: 1.5;
 }
 
-.form-alert {
-  margin-top: 0;
-  margin-bottom: 16px;
-}
-
-// --- Abas (mesmo visual da tela de Mesas) -------------------------------------
+// --- Abas (mesmo visual da tela de Mesas) ----------------------------------------
 .tabs {
   display: flex;
   gap: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   border-bottom: 1px solid var(--color-border);
 }
 
 .tabs__tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
+  gap: 8px;
+  padding: 12px 18px;
   border: none;
   background: transparent;
   color: var(--color-text-muted);
   font-size: 0.9375rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: color var(--transition-fast), border-color var(--transition-fast);
@@ -63,75 +77,195 @@
   border-bottom-color: var(--color-accent);
 }
 
-// --- Entrada ------------------------------------------------------------------
-.checkin-success div {
-  line-height: 1.45;
+.tabs__count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-accent-bg);
+  color: var(--color-accent-hover);
+  font-size: 0.75rem;
+  text-align: center;
 }
 
+// --- Aviso com botão de fechar ---------------------------------------------------
+.alert-dismissible__text {
+  flex: 1;
+}
+
+.alert-dismissible__close {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.8;
+
+  &:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+// --- Entrada: passos à esquerda, resumo fixo à direita ---------------------------
 .checkin {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
 }
 
-.checkin__step {
+.checkin__steps {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  min-width: 0;
 }
 
-.checkin__heading {
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+}
+
+.step__heading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 1rem;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
   color: var(--color-text);
 }
 
-.checkin__badge {
+.step__badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--color-accent-bg);
   color: var(--color-accent-hover);
   font-size: 0.8125rem;
   font-weight: 700;
+  transition: background var(--transition-fast), color var(--transition-fast);
+
+  .material-icons {
+    font-size: 18px;
+  }
 }
 
-.scan-row {
+.step--done .step__badge {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.step__camera {
+  max-width: 420px;
+  margin-top: 6px;
+}
+
+// Campo do cartão: ícone, input, limpar e câmera num único bloco — tudo na mesma altura.
+.input-group {
   display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: stretch;
+  min-height: 52px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-bg);
+  }
 }
 
-.scan-row__field {
+.input-group__icon {
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  color: var(--color-text-muted);
+  font-size: 20px;
+}
+
+.input-group__input {
   flex: 1;
-  min-width: 220px;
-  margin-top: 0;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1rem;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:focus {
+    outline: none;
+  }
 }
 
-.scan-row__input {
+.token-input {
   font-family: 'Roboto Mono', ui-monospace, monospace;
   font-size: 1.125rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.scan-row__camera {
-  // Alinha à linha do input, não à dica abaixo dele.
-  margin-bottom: 22px;
+.input-group__clear {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  .material-icons {
+    font-size: 18px;
+  }
 }
 
-.checkin__camera {
-  max-width: 420px;
+.input-group__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 0;
+  border-left: 1px solid var(--color-border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+
+  &:hover {
+    background: var(--color-accent-bg);
+  }
+
+  .material-icons {
+    font-size: 20px;
+  }
 }
 
+.input-group__action--on {
+  background: var(--color-accent-bg);
+  color: var(--color-accent-hover);
+}
+
+// Tipos de rodízio como cartões de escolha.
 .type-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -143,7 +277,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 14px 16px;
+  padding: 14px 44px 14px 16px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-bg-elevated);
@@ -171,13 +305,33 @@
   background: var(--color-accent-bg);
 }
 
-.type-option__name {
-  font-weight: 700;
-  color: var(--color-text);
+.type-option--skeleton {
+  height: 96px;
+  cursor: default;
+  opacity: 0.5;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
 }
 
-.type-option__prices {
-  font-size: 0.875rem;
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.type-option__check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 20px;
+  color: var(--color-text-muted);
+}
+
+.type-option--selected .type-option__check {
+  color: var(--color-accent-hover);
+}
+
+.type-option__name {
+  font-weight: 700;
   color: var(--color-text);
 }
 
@@ -186,21 +340,57 @@
   color: var(--color-text-muted);
 }
 
-.people {
+.type-option__prices {
   display: flex;
-  gap: 32px;
   flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+
+  small {
+    margin-right: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
 }
 
-.people__group {
+// Pessoas: duas linhas iguais (rótulo à esquerda, contador à direita).
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.people__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+}
+
+.people__info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.people__label {
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .stepper {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -210,10 +400,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border: none;
-  background: var(--color-bg-elevated);
+  background: transparent;
   color: var(--color-text);
   cursor: pointer;
 
@@ -222,80 +412,163 @@
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: not-allowed;
   }
 }
 
 .stepper__value {
-  min-width: 56px;
+  min-width: 44px;
   text-align: center;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text);
 }
 
-.checkin__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border);
-}
-
-.checkin__total {
+// Resumo
+.summary {
+  position: sticky;
+  top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 14px;
+  padding: 20px 22px;
+}
 
-  strong {
-    font-size: 1.625rem;
+.summary__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--color-text);
+}
+
+.summary__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
     color: var(--color-text);
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 }
 
-.btn--lg {
-  padding: 14px 24px;
+.summary__pending {
+  font-weight: 400 !important;
+  color: var(--color-text-muted) !important;
+  font-style: italic;
+}
+
+.summary__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+
+  strong {
+    font-size: 1.75rem;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.summary__error {
+  margin: 0;
+}
+
+.summary__submit {
+  width: 100%;
+  padding-block: 14px;
   font-size: 1rem;
 }
 
-.link-btn {
-  padding: 0;
+.summary__hint {
+  margin-top: -6px;
+  text-align: center;
+}
+
+.summary__reset {
+  align-self: center;
+  padding: 4px 8px;
   border: 0;
   background: none;
-  color: var(--color-accent-hover);
-  font-size: inherit;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
   cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
+    color: var(--color-text);
     text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--color-text);
+
+  > .material-icons {
+    font-size: 32px;
+    color: var(--color-text-muted);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .btn {
+    margin-top: 6px;
   }
 }
 
 // --- Tipos ----------------------------------------------------------------------
 .types-card {
-  padding: 20px;
+  padding: 20px 22px;
 }
 
 .types-card__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
   margin-bottom: 16px;
 
   .field__hint {
-    flex: 1;
-    min-width: 220px;
-    margin: 0;
+    margin: 4px 0 0;
+    max-width: 560px;
   }
 }
 
-.types-card__empty {
-  margin: 8px 0 0;
+.types-card__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--color-text);
 }
 
 .table-wrapper {
@@ -317,14 +590,25 @@
   }
 
   th {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--color-text-muted);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
   }
 
   .num {
     text-align: right;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
   .actions {
@@ -333,8 +617,14 @@
   }
 }
 
-.types-table__row--inactive td {
-  opacity: 0.6;
+.types-table__order {
+  width: 40px;
+  color: var(--color-text-muted) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.types-table__row--inactive td:not(.actions) {
+  opacity: 0.55;
 }
 
 .types-table__description {
@@ -395,12 +685,7 @@
   white-space: nowrap;
 }
 
-.type-active {
-  align-self: center;
-  margin-top: 22px;
-}
-
-// --- Modal (estilos de modal são por componente neste projeto) -------------------
+// --- Modal de cadastro ----------------------------------------------------------
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -415,14 +700,10 @@
 
 .modal-card {
   width: 100%;
-  max-width: 640px;
+  max-width: 520px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
-  padding: 32px;
-}
-
-.modal-card--sm {
-  max-width: 480px;
+  padding: 24px 28px 28px;
 }
 
 .modal-card__header {
@@ -430,18 +711,155 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
 }
 
-.step-heading {
+.modal-card__title {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   color: var(--color-text);
 }
 
-.step-actions {
+.modal-card__actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+// Grade de 2 colunas com align-items: start — o rótulo e o input de cada coluna ficam sempre
+// na mesma altura, tenha ou não dica embaixo.
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+  align-items: start;
+
+  .form-alert {
+    margin: 0;
+  }
+}
+
+.form-grid__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-grid__field--full {
+  grid-column: 1 / -1;
+}
+
+.form-grid__note {
+  margin: -8px 0 0;
+}
+
+.money-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .field__input {
+    padding-left: 44px;
+  }
+}
+
+.money-input__prefix {
+  position: absolute;
+  left: 14px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+// Interruptor com a mesma altura dos inputs ao lado.
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+  transition: background var(--transition-fast);
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform var(--transition-fast);
+}
+
+.switch input:checked + .switch__track {
+  background: var(--color-accent);
+
+  .switch__thumb {
+    transform: translateX(20px);
+  }
+}
+
+.switch input:focus-visible + .switch__track {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.switch__text {
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+
+// --- Responsivo -----------------------------------------------------------------
+@media (max-width: 900px) {
+  .checkin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .people,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-grid__note {
+    margin-top: 0;
+  }
+
+  .input-group__action-label {
+    display: none;
+  }
+
+  .types-card__header {
+    flex-direction: column;
+  }
+
+  .modal-card {
+    padding: 20px;
+  }
 }

@@ -1,18 +1,18 @@
-<div class="page-header page-header--row">
-  <div>
-    <h1 class="page-title">Rodízio</h1>
-    <p class="page-subtitle">
-      Na entrega do cartão de consumo, informe o tipo de rodízio e quantas pessoas. O cartão já sai com o rodízio na
-      comanda, no Balcão; quando o grupo sentar e escanear a mesa, a comanda passa para ela.
-    </p>
-  </div>
-</div>
+<header class="page-header">
+  <h1 class="page-title">Rodízio</h1>
+  <p class="page-subtitle">
+    Na entrega do cartão de consumo, informe o tipo de rodízio e quantas pessoas. O cartão sai com o rodízio já
+    lançado na comanda, no Balcão — quando o grupo sentar e escanear a mesa, a comanda passa para ela.
+  </p>
+</header>
 
 @if (!passEnabled()) {
   <div class="form-alert form-alert--info" role="status">
     <span class="material-icons" aria-hidden="true">info</span>
-    O rodízio usa o cartão de consumo, que está desligado neste estabelecimento. Para ativar, acesse
-    Cadastros › Passes de Consumo.
+    <span>
+      O rodízio usa o cartão de consumo, que está desligado neste estabelecimento. Para ativar, acesse
+      <strong>Cadastros › Passes de Consumo</strong>.
+    </span>
   </div>
 }
 
@@ -27,185 +27,300 @@
             [attr.aria-selected]="activeTab() === 'tipos'" (click)="setTab('tipos')">
       <span class="material-icons" aria-hidden="true">tune</span>
       Tipos de rodízio
+      @if (types().length > 0) {
+        <span class="tabs__count">{{ types().length }}</span>
+      }
     </button>
   </div>
 }
 
+<!-- ============================== Entrada ============================== -->
 @if (activeTab() === 'entrada') {
   @if (lastCheckIn(); as last) {
-    <div class="form-alert form-alert--success checkin-success" role="status">
+    <div class="form-alert form-alert--success alert-dismissible" role="status">
       <span class="material-icons" aria-hidden="true">check_circle</span>
-      <div>
-        <strong>Cartão {{ last.passNumber != null ? 'Nº ' + last.passNumber : last.token }} entregue</strong> —
-        {{ last.typeName }}, {{ last.people }}: {{ formatCurrency(last.total) }} lançado na comanda.
-      </div>
+      <span class="alert-dismissible__text">
+        <strong>Cartão {{ last.passNumber != null ? 'Nº ' + last.passNumber : last.token }} entregue.</strong>
+        {{ last.typeName }} · {{ last.people }} · {{ formatCurrency(last.total) }} lançado na comanda.
+      </span>
+      <button type="button" class="alert-dismissible__close" aria-label="Fechar aviso" (click)="lastCheckIn.set(null)">
+        <span class="material-icons" aria-hidden="true">close</span>
+      </button>
     </div>
   }
 
-  <form class="card checkin" (submit)="$event.preventDefault(); submitCheckIn()">
-    <!-- 1. Cartão -->
-    <section class="checkin__step">
-      <h2 class="checkin__heading"><span class="checkin__badge">1</span> Cartão de consumo</h2>
-      <div class="scan-row">
-        <div class="field scan-row__field">
-          <label class="field__label" for="rodizio-token">Código do cartão</label>
-          <div class="field__control">
-            <input
-              #tokenInput
-              id="rodizio-token"
-              type="text"
-              class="field__input scan-row__input"
-              placeholder="CMU-XXXXXXXXXX"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              maxlength="40"
-              name="token"
-              [ngModel]="token()"
-              (ngModelChange)="onTokenInput($event)"
-              (keydown.enter)="onTokenEnter($event)"
-              [disabled]="isSubmitting()"
-            >
-          </div>
-          <span class="field__hint">Leitor USB: é só escanear com o cursor neste campo.</span>
-        </div>
-        <button type="button" class="btn btn--ghost scan-row__camera" appRipple (click)="scanning.set(!scanning())">
-          <span class="material-icons" aria-hidden="true">qr_code_scanner</span>
-          {{ scanning() ? 'Fechar câmera' : 'Câmera' }}
-        </button>
-      </div>
-      @if (scanning()) {
-        <div class="checkin__camera">
-          <app-qr-scanner (scanned)="onScanned($event)" (closed)="scanning.set(false)"></app-qr-scanner>
-        </div>
-      }
-    </section>
+  <form class="checkin" (submit)="$event.preventDefault(); submitCheckIn()">
+    <div class="checkin__steps">
+      <!-- 1. Cartão -->
+      <section class="card step" [class.step--done]="!!token().trim()">
+        <h2 class="step__heading">
+          <span class="step__badge">
+            @if (token().trim()) {
+              <span class="material-icons" aria-hidden="true">check</span>
+            } @else {
+              1
+            }
+          </span>
+          Cartão de consumo
+        </h2>
 
-    <!-- 2. Tipo -->
-    <section class="checkin__step">
-      <h2 class="checkin__heading"><span class="checkin__badge">2</span> Tipo de rodízio</h2>
-      @if (isLoadingTypes()) {
-        <p class="field__hint">Carregando…</p>
-      } @else if (typesError()) {
-        <div class="form-alert form-alert--error" role="alert">
-          <span class="material-icons" aria-hidden="true">error_outline</span>
-          {{ typesError() }}
-        </div>
-      } @else if (activeTypes().length === 0) {
-        <p class="field__hint">
-          Nenhum tipo de rodízio ativo.
-          @if (canManage()) {
-            <button type="button" class="link-btn" (click)="setTab('tipos')">Cadastrar tipos de rodízio</button>
-          } @else {
-            Peça ao gerente para cadastrar.
+        <label class="field__label" for="rodizio-token">Código do cartão</label>
+        <div class="input-group">
+          <span class="material-icons input-group__icon" aria-hidden="true">credit_card</span>
+          <input
+            #tokenInput
+            id="rodizio-token"
+            type="text"
+            class="input-group__input token-input"
+            placeholder="CMU-XXXXXXXXXX"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="40"
+            name="token"
+            [ngModel]="token()"
+            (ngModelChange)="onTokenInput($event)"
+            (keydown.enter)="onTokenEnter($event)"
+            [disabled]="isSubmitting()"
+          >
+          @if (token()) {
+            <button type="button" class="input-group__clear" aria-label="Limpar código" (click)="clearToken()">
+              <span class="material-icons" aria-hidden="true">close</span>
+            </button>
           }
-        </p>
-      } @else {
-        <div class="type-options" role="radiogroup" aria-label="Tipo de rodízio">
-          @for (type of activeTypes(); track type.id) {
-            <label class="type-option" [class.type-option--selected]="selectedTypeId() === type.id">
-              <input type="radio" name="rodizioType" [value]="type.id" [checked]="selectedTypeId() === type.id"
-                     (change)="selectedTypeId.set(type.id)">
-              <span class="type-option__name">{{ type.name }}</span>
-              <span class="type-option__prices">
-                Adulto {{ formatCurrency(type.adultPrice) }} ·
-                Criança {{ type.childPrice > 0 ? formatCurrency(type.childPrice) : 'isenta' }}
-              </span>
-              @if (type.description) {
-                <span class="type-option__description">{{ type.description }}</span>
-              }
-            </label>
-          }
+          <button type="button" class="input-group__action" [class.input-group__action--on]="scanning()"
+                  (click)="scanning.set(!scanning())">
+            <span class="material-icons" aria-hidden="true">{{ scanning() ? 'videocam_off' : 'qr_code_scanner' }}</span>
+            <span class="input-group__action-label">{{ scanning() ? 'Fechar' : 'Câmera' }}</span>
+          </button>
         </div>
-      }
-    </section>
+        <span class="field__hint">Com leitor USB, é só escanear o cartão com o cursor neste campo.</span>
 
-    <!-- 3. Pessoas -->
-    <section class="checkin__step">
-      <h2 class="checkin__heading"><span class="checkin__badge">3</span> Pessoas</h2>
-      <div class="people">
-        <div class="people__group">
-          <span class="field__label">Adultos</span>
-          <div class="stepper">
-            <button type="button" class="stepper__btn" aria-label="Menos um adulto" [disabled]="adults() <= 0" (click)="changeAdults(-1)">
-              <span class="material-icons" aria-hidden="true">remove</span>
-            </button>
-            <span class="stepper__value" aria-live="polite">{{ adults() }}</span>
-            <button type="button" class="stepper__btn" aria-label="Mais um adulto" (click)="changeAdults(1)">
-              <span class="material-icons" aria-hidden="true">add</span>
-            </button>
+        @if (scanning()) {
+          <div class="step__camera">
+            <app-qr-scanner (scanned)="onScanned($event)" (closed)="scanning.set(false)"></app-qr-scanner>
           </div>
-        </div>
-        <div class="people__group">
-          <span class="field__label">Crianças</span>
-          <div class="stepper">
-            <button type="button" class="stepper__btn" aria-label="Menos uma criança" [disabled]="children() <= 0" (click)="changeChildren(-1)">
-              <span class="material-icons" aria-hidden="true">remove</span>
-            </button>
-            <span class="stepper__value" aria-live="polite">{{ children() }}</span>
-            <button type="button" class="stepper__btn" aria-label="Mais uma criança" (click)="changeChildren(1)">
-              <span class="material-icons" aria-hidden="true">add</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    @if (checkInError()) {
-      <div class="form-alert form-alert--error" role="alert">
-        <span class="material-icons" aria-hidden="true">error_outline</span>
-        {{ checkInError() }}
-      </div>
-    }
-
-    <footer class="checkin__footer">
-      <div class="checkin__total">
-        <span class="field__hint">Total do rodízio</span>
-        <strong>{{ formatCurrency(total()) }}</strong>
-        @if (selectedType(); as type) {
-          <span class="field__hint">{{ type.name }} — {{ describePeople(adults(), children()) || 'nenhuma pessoa' }}</span>
         }
+      </section>
+
+      <!-- 2. Tipo -->
+      <section class="card step" [class.step--done]="!!selectedType()">
+        <h2 class="step__heading">
+          <span class="step__badge">
+            @if (selectedType()) {
+              <span class="material-icons" aria-hidden="true">check</span>
+            } @else {
+              2
+            }
+          </span>
+          Tipo de rodízio
+        </h2>
+
+        @if (isLoadingTypes()) {
+          <div class="type-options">
+            <div class="type-option type-option--skeleton"></div>
+            <div class="type-option type-option--skeleton"></div>
+          </div>
+        } @else if (typesError()) {
+          <div class="form-alert form-alert--error" role="alert">
+            <span class="material-icons" aria-hidden="true">error_outline</span>
+            <span>{{ typesError() }}</span>
+          </div>
+        } @else if (activeTypes().length === 0) {
+          <div class="empty-state">
+            <span class="material-icons" aria-hidden="true">restaurant</span>
+            <p>Nenhum tipo de rodízio ativo.</p>
+            @if (canManage()) {
+              <button type="button" class="btn btn--ghost btn--sm" appRipple (click)="setTab('tipos')">
+                Cadastrar tipos de rodízio
+              </button>
+            } @else {
+              <p class="field__hint">Peça ao gerente para cadastrar.</p>
+            }
+          </div>
+        } @else {
+          <div class="type-options" role="radiogroup" aria-label="Tipo de rodízio">
+            @for (type of activeTypes(); track type.id) {
+              <label class="type-option" [class.type-option--selected]="selectedTypeId() === type.id">
+                <input type="radio" name="rodizioType" [value]="type.id" [checked]="selectedTypeId() === type.id"
+                       (change)="selectedTypeId.set(type.id)">
+                <span class="type-option__check material-icons" aria-hidden="true">
+                  {{ selectedTypeId() === type.id ? 'radio_button_checked' : 'radio_button_unchecked' }}
+                </span>
+                <span class="type-option__name">{{ type.name }}</span>
+                @if (type.description) {
+                  <span class="type-option__description">{{ type.description }}</span>
+                }
+                <span class="type-option__prices">
+                  <span><small>Adulto</small> {{ formatCurrency(type.adultPrice) }}</span>
+                  <span><small>Criança</small> {{ type.childPrice > 0 ? formatCurrency(type.childPrice) : 'Isenta' }}</span>
+                </span>
+              </label>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- 3. Pessoas -->
+      <section class="card step" [class.step--done]="adults() + children() > 0">
+        <h2 class="step__heading">
+          <span class="step__badge">
+            @if (adults() + children() > 0) {
+              <span class="material-icons" aria-hidden="true">check</span>
+            } @else {
+              3
+            }
+          </span>
+          Pessoas
+        </h2>
+
+        <div class="people">
+          <div class="people__item">
+            <div class="people__info">
+              <span class="people__label">Adultos</span>
+              <span class="field__hint">
+                {{ selectedType() ? formatCurrency(selectedType()!.adultPrice) + ' cada' : 'Escolha o tipo' }}
+              </span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper__btn" aria-label="Menos um adulto" [disabled]="adults() <= 0"
+                      (click)="changeAdults(-1)">
+                <span class="material-icons" aria-hidden="true">remove</span>
+              </button>
+              <span class="stepper__value" aria-live="polite">{{ adults() }}</span>
+              <button type="button" class="stepper__btn" aria-label="Mais um adulto" [disabled]="adults() >= maxPeople"
+                      (click)="changeAdults(1)">
+                <span class="material-icons" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="people__item">
+            <div class="people__info">
+              <span class="people__label">Crianças</span>
+              <span class="field__hint">
+                @if (selectedType(); as type) {
+                  {{ type.childPrice > 0 ? formatCurrency(type.childPrice) + ' cada' : 'Isentas' }}
+                } @else {
+                  Escolha o tipo
+                }
+              </span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper__btn" aria-label="Menos uma criança" [disabled]="children() <= 0"
+                      (click)="changeChildren(-1)">
+                <span class="material-icons" aria-hidden="true">remove</span>
+              </button>
+              <span class="stepper__value" aria-live="polite">{{ children() }}</span>
+              <button type="button" class="stepper__btn" aria-label="Mais uma criança" [disabled]="children() >= maxPeople"
+                      (click)="changeChildren(1)">
+                <span class="material-icons" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Resumo -->
+    <aside class="card summary" aria-label="Resumo da entrada">
+      <h2 class="summary__title">Resumo</h2>
+
+      <dl class="summary__list">
+        <div class="summary__row">
+          <dt>Cartão</dt>
+          <dd [class.summary__pending]="!token().trim()">{{ token().trim() || 'Não lido' }}</dd>
+        </div>
+        <div class="summary__row">
+          <dt>Rodízio</dt>
+          <dd [class.summary__pending]="!selectedType()">{{ selectedType()?.name || 'Não escolhido' }}</dd>
+        </div>
+        @if (selectedType(); as type) {
+          @if (adults() > 0) {
+            <div class="summary__row">
+              <dt>{{ adults() }} × adulto</dt>
+              <dd>{{ formatCurrency(type.adultPrice * adults()) }}</dd>
+            </div>
+          }
+          @if (children() > 0) {
+            <div class="summary__row">
+              <dt>{{ children() }} × criança</dt>
+              <dd>{{ type.childPrice > 0 ? formatCurrency(type.childPrice * children()) : 'Isenta' }}</dd>
+            </div>
+          }
+        }
+      </dl>
+
+      <div class="summary__total">
+        <span>Total</span>
+        <strong>{{ formatCurrency(total()) }}</strong>
       </div>
-      <button type="submit" class="btn btn--primary btn--lg" appRipple [disabled]="!canSubmit()">
-        <span class="material-icons" aria-hidden="true">check</span>
+
+      @if (checkInError()) {
+        <div class="form-alert form-alert--error summary__error" role="alert">
+          <span class="material-icons" aria-hidden="true">error_outline</span>
+          <span>{{ checkInError() }}</span>
+        </div>
+      }
+
+      <button type="submit" class="btn btn--primary summary__submit" appRipple [disabled]="!canSubmit()">
+        <span class="material-icons" aria-hidden="true">{{ isSubmitting() ? 'hourglass_top' : 'check' }}</span>
         {{ isSubmitting() ? 'Registrando…' : 'Confirmar entrada' }}
       </button>
-    </footer>
+      @if (missingStep(); as missing) {
+        <span class="field__hint summary__hint">{{ missing }}</span>
+      }
+      <button type="button" class="summary__reset" (click)="nextCheckIn()" [disabled]="isSubmitting()">
+        Limpar e começar de novo
+      </button>
+    </aside>
   </form>
 }
 
+<!-- ============================== Tipos ============================== -->
 @if (activeTab() === 'tipos' && canManage()) {
   @if (typeSuccess()) {
     <div class="form-alert form-alert--success" role="status">
       <span class="material-icons" aria-hidden="true">check_circle</span>
-      {{ typeSuccess() }}
+      <span>{{ typeSuccess() }}</span>
     </div>
   }
   @if (typesError()) {
     <div class="form-alert form-alert--error" role="alert">
       <span class="material-icons" aria-hidden="true">error_outline</span>
-      {{ typesError() }}
+      <span>{{ typesError() }}</span>
     </div>
   }
 
   <section class="card types-card">
     <div class="types-card__header">
-      <p class="field__hint">
-        O preço vale para as próximas entradas — mudar não altera rodízios já lançados. Tipo desativado some da entrada.
-      </p>
-      <button type="button" class="btn btn--primary" appRipple (click)="openNewType()">
+      <div>
+        <h2 class="types-card__title">Tipos de rodízio</h2>
+        <p class="field__hint">
+          O preço vale para as próximas entradas — mudar não altera rodízios já lançados. Tipo inativo não aparece na
+          entrada.
+        </p>
+      </div>
+      <button type="button" class="btn btn--primary btn--sm" appRipple (click)="openNewType()">
         <span class="material-icons" aria-hidden="true">add</span>
         Novo tipo
       </button>
     </div>
 
-    @if (types().length === 0 && !isLoadingTypes()) {
-      <p class="field__hint types-card__empty">Nenhum tipo cadastrado ainda. Ex.: "Rodízio Completo", "Rodízio de Pizza".</p>
+    @if (isLoadingTypes() && types().length === 0) {
+      <p class="field__hint">Carregando…</p>
+    } @else if (types().length === 0) {
+      <div class="empty-state">
+        <span class="material-icons" aria-hidden="true">restaurant_menu</span>
+        <p>Nenhum tipo cadastrado ainda.</p>
+        <p class="field__hint">Ex.: "Rodízio Completo", "Rodízio de Pizza".</p>
+      </div>
     } @else {
       <div class="table-wrapper">
         <table class="types-table">
           <thead>
             <tr>
+              <th class="types-table__order">#</th>
               <th>Nome</th>
               <th class="num">Adulto</th>
               <th class="num">Criança</th>
@@ -216,6 +331,7 @@
           <tbody>
             @for (type of types(); track type.id) {
               <tr [class.types-table__row--inactive]="!type.active">
+                <td class="types-table__order">{{ type.displayOrder }}</td>
                 <td>
                   <strong>{{ type.name }}</strong>
                   @if (type.description) {
@@ -228,13 +344,15 @@
                   <span class="status-pill" [class.status-pill--off]="!type.active">{{ type.active ? 'Ativo' : 'Inativo' }}</span>
                 </td>
                 <td class="actions">
-                  <button type="button" class="icon-btn" title="Editar" (click)="openEditType(type)">
+                  <button type="button" class="icon-btn" title="Editar" aria-label="Editar" (click)="openEditType(type)">
                     <span class="material-icons" aria-hidden="true">edit</span>
                   </button>
-                  <button type="button" class="icon-btn" [title]="type.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(type)">
+                  <button type="button" class="icon-btn" [title]="type.active ? 'Desativar' : 'Ativar'"
+                          [attr.aria-label]="type.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(type)">
                     <span class="material-icons" aria-hidden="true">{{ type.active ? 'toggle_on' : 'toggle_off' }}</span>
                   </button>
-                  <button type="button" class="icon-btn icon-btn--danger" title="Excluir" (click)="deleteType(type)">
+                  <button type="button" class="icon-btn icon-btn--danger" title="Excluir" aria-label="Excluir"
+                          (click)="deleteType(type)">
                     <span class="material-icons" aria-hidden="true">delete</span>
                   </button>
                 </td>
@@ -250,71 +368,80 @@
 <!-- Cadastro/edição de tipo -->
 @if (typeForm(); as form) {
   <div class="modal-backdrop" (click)="closeTypeForm()">
-    <div class="modal-card modal-card--sm card" (click)="$event.stopPropagation()">
+    <div class="modal-card card" role="dialog" aria-modal="true" aria-labelledby="type-form-title"
+         (click)="$event.stopPropagation()">
       <div class="modal-card__header">
-        <h2 class="step-heading">{{ form.id ? 'Editar rodízio' : 'Novo tipo de rodízio' }}</h2>
+        <h2 class="modal-card__title" id="type-form-title">{{ form.id ? 'Editar tipo de rodízio' : 'Novo tipo de rodízio' }}</h2>
         <button type="button" class="icon-btn" (click)="closeTypeForm()" aria-label="Fechar">
           <span class="material-icons" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <form (submit)="$event.preventDefault(); saveType()">
-        <div class="field">
+      <form class="form-grid" (submit)="$event.preventDefault(); saveType()">
+        <div class="form-grid__field form-grid__field--full">
           <label class="field__label" for="type-name">Nome</label>
-          <div class="field__control">
-            <input id="type-name" type="text" class="field__input" maxlength="80" placeholder="Rodízio Completo"
-                   name="name" [ngModel]="form.name" (ngModelChange)="updateTypeForm('name', $event)">
-          </div>
-          <span class="field__hint">Aparece na comanda do cliente: "{{ form.name || 'Rodízio Completo' }} (adulto)".</span>
+          <input id="type-name" type="text" class="field__input" maxlength="80" placeholder="Rodízio Completo"
+                 name="name" [ngModel]="form.name" (ngModelChange)="updateTypeForm('name', $event)">
+          <span class="field__hint">Na comanda aparece como "{{ form.name || 'Rodízio Completo' }} (adulto)".</span>
         </div>
-        <div class="field">
-          <label class="field__label" for="type-description">Descrição <span class="field__optional">(opcional)</span></label>
-          <div class="field__control">
-            <input id="type-description" type="text" class="field__input" maxlength="300" placeholder="Carnes, buffet e sobremesa"
-                   name="description" [ngModel]="form.description" (ngModelChange)="updateTypeForm('description', $event)">
-          </div>
+
+        <div class="form-grid__field form-grid__field--full">
+          <label class="field__label" for="type-description">
+            Descrição <span class="field__optional">(opcional)</span>
+          </label>
+          <input id="type-description" type="text" class="field__input" maxlength="300"
+                 placeholder="Carnes, buffet e sobremesa"
+                 name="description" [ngModel]="form.description" (ngModelChange)="updateTypeForm('description', $event)">
         </div>
-        <div class="field__row">
-          <div class="field">
-            <label class="field__label" for="type-adult">Preço por adulto (R$)</label>
-            <div class="field__control">
-              <input id="type-adult" type="number" class="field__input" min="0" step="0.01" placeholder="89,90"
-                     name="adultPrice" [ngModel]="form.adultPrice" (ngModelChange)="updateTypeForm('adultPrice', $event)">
-            </div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="type-child">Preço por criança (R$)</label>
-            <div class="field__control">
-              <input id="type-child" type="number" class="field__input" min="0" step="0.01" placeholder="0 = isenta"
-                     name="childPrice" [ngModel]="form.childPrice" (ngModelChange)="updateTypeForm('childPrice', $event)">
-            </div>
-            <span class="field__hint">0 para criança isenta.</span>
+
+        <div class="form-grid__field">
+          <label class="field__label" for="type-adult">Preço por adulto</label>
+          <div class="money-input">
+            <span class="money-input__prefix" aria-hidden="true">R$</span>
+            <input id="type-adult" type="number" inputmode="decimal" class="field__input" min="0" step="0.01"
+                   placeholder="0,00" name="adultPrice" [ngModel]="form.adultPrice"
+                   (ngModelChange)="updateTypeForm('adultPrice', $event)">
           </div>
         </div>
-        <div class="field__row">
-          <div class="field">
-            <label class="field__label" for="type-order">Ordem na entrada</label>
-            <div class="field__control">
-              <input id="type-order" type="number" class="field__input" min="0" max="9999" step="1"
-                     name="displayOrder" [ngModel]="form.displayOrder" (ngModelChange)="updateTypeForm('displayOrder', $event)">
-            </div>
+
+        <div class="form-grid__field">
+          <label class="field__label" for="type-child">Preço por criança</label>
+          <div class="money-input">
+            <span class="money-input__prefix" aria-hidden="true">R$</span>
+            <input id="type-child" type="number" inputmode="decimal" class="field__input" min="0" step="0.01"
+                   placeholder="0,00" name="childPrice" [ngModel]="form.childPrice"
+                   (ngModelChange)="updateTypeForm('childPrice', $event)">
           </div>
-          <label class="field__checkbox type-active">
-            <input type="checkbox" name="active" [ngModel]="form.active" (ngModelChange)="updateTypeForm('active', $event)">
-            Ativo
+        </div>
+
+        <p class="field__hint form-grid__field--full form-grid__note">Deixe o preço da criança em 0 para isentar.</p>
+
+        <div class="form-grid__field">
+          <label class="field__label" for="type-order">Ordem na entrada</label>
+          <input id="type-order" type="number" inputmode="numeric" class="field__input" min="0" max="9999" step="1"
+                 name="displayOrder" [ngModel]="form.displayOrder" (ngModelChange)="updateTypeForm('displayOrder', $event)">
+        </div>
+
+        <div class="form-grid__field">
+          <span class="field__label" id="type-active-label">Situação</span>
+          <label class="switch">
+            <input type="checkbox" name="active" aria-labelledby="type-active-label"
+                   [ngModel]="form.active" (ngModelChange)="updateTypeForm('active', $event)">
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span class="switch__text">{{ form.active ? 'Ativo na entrada' : 'Inativo' }}</span>
           </label>
         </div>
 
         @if (typeFormError()) {
-          <div class="form-alert form-alert--error" role="alert">
+          <div class="form-alert form-alert--error form-grid__field--full" role="alert">
             <span class="material-icons" aria-hidden="true">error_outline</span>
-            {{ typeFormError() }}
+            <span>{{ typeFormError() }}</span>
           </div>
         }
 
-        <div class="step-actions">
-          <button type="button" class="btn btn--ghost" appRipple (click)="closeTypeForm()">Cancelar</button>
-          <button type="submit" class="btn btn--primary" appRipple [disabled]="isSavingType()">
+        <div class="modal-card__actions form-grid__field--full">
+          <button type="button" class="btn btn--ghost btn--sm" appRipple (click)="closeTypeForm()">Cancelar</button>
+          <button type="submit" class="btn btn--primary btn--sm" appRipple [disabled]="isSavingType()">
             {{ isSavingType() ? 'Salvando…' : 'Salvar' }}
           </button>
         </div>

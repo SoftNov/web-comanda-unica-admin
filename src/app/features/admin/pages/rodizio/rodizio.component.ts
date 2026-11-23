@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable, map, of, switchMap } from 'rxjs';
 import { QrScannerComponent } from '../../../../shared/components/qr-scanner/qr-scanner.component';
@@ -87,6 +87,23 @@ export class RodizioComponent implements OnInit, AfterViewInit {
   readonly canSubmit = computed(
     () => !!this.token().trim() && !!this.selectedType() && this.adults() + this.children() > 0 && !this.isSubmitting()
   );
+  readonly maxPeople = MAX_PEOPLE;
+  // Diz ao atendente o que falta para liberar o "Confirmar entrada".
+  readonly missingStep = computed(() => {
+    if (this.isSubmitting()) {
+      return null;
+    }
+    if (!this.token().trim()) {
+      return 'Leia ou digite o código do cartão.';
+    }
+    if (!this.selectedType()) {
+      return 'Escolha o tipo de rodízio.';
+    }
+    if (this.adults() + this.children() === 0) {
+      return 'Informe pelo menos uma pessoa.';
+    }
+    return null;
+  });
 
   // --- Cadastro de tipos -----------------------------------------------------------
   readonly typeForm = signal<TypeForm | null>(null);
@@ -133,6 +150,18 @@ export class RodizioComponent implements OnInit, AfterViewInit {
   // --- Entrada ---------------------------------------------------------------------
   onTokenInput(value: string): void {
     this.token.set(value.toUpperCase());
+  }
+
+  clearToken(): void {
+    this.token.set('');
+    this.focusToken();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.typeForm() && !this.isSavingType()) {
+      this.closeTypeForm();
+    }
   }
 
   onScanned(value: string): void {

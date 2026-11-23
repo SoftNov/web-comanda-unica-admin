@@ -30,7 +30,7 @@
         <form class="qr-layout__form" (submit)="$event.preventDefault(); save()">
           <div class="field__row qr-layout__notes">
             <div class="field">
-              <label class="field__label" for="qr-left-note">Lateral esquerda</label>
+              <label class="field__label" for="qr-left-note">Observação da esquerda</label>
               <textarea
                 id="qr-left-note"
                 class="field__input qr-layout__textarea"
@@ -48,7 +48,7 @@
               }
             </div>
             <div class="field">
-              <label class="field__label" for="qr-right-note">Lateral direita</label>
+              <label class="field__label" for="qr-right-note">Observação da direita</label>
               <textarea
                 id="qr-right-note"
                 class="field__input qr-layout__textarea"
@@ -62,7 +62,7 @@
             </div>
           </div>
           <span class="field__hint">
-            Com mais de uma linha, a primeira sai em destaque (como título). Em branco, a lateral não aparece.
+            Com mais de uma linha, a primeira sai em destaque (como título). Elas aparecem lado a lado, abaixo do QR Code. Em branco, a coluna não aparece.
           </span>
 
           <h3 class="qr-layout__subheading">Redes sociais (embaixo do QR)</h3>
