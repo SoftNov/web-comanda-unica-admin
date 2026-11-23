@@ -1,0 +1,34 @@
+# Comanda Única
+
+> Comanda Única é um sistema de comanda digital na nuvem para bares, restaurantes e hamburguerias no Brasil. O cliente abre a comanda e faz pedidos pelo QR Code da mesa; garçons, cozinha e caixa recebem tudo em tempo real. Grátis para até 5 mesas; acima disso, assinatura mensal a partir de R$ 150, sem fidelidade.
+
+## Funcionalidades
+
+- Comanda digital por QR Code na mesa, aberta pelo celular do cliente, sem instalar aplicativo
+- Pedidos em tempo real para garçons e cozinha
+- Impressão de pedidos por setor (cozinha, bar etc.)
+- Cardápio digital com categorias, preços e fotos
+- Mapa do salão e gestão de mesas
+- Pagamento pela comanda via Pix ou cartão no celular do cliente (opcional) e divisão da conta
+- Caixa, dashboard financeiro e relatório de vendas para nota fiscal
+- Reservas, controle de saída e passes de consumo
+- Usuários, produtos e comandas ilimitados, com permissões por perfil
+- 100% na nuvem: funciona no navegador do celular, tablet ou computador
+
+## Preços
+
+- Até 5 mesas: grátis
+- A partir de 6 mesas: assinatura mensal a partir de R$ 150; o valor acompanha a quantidade de mesas
+- Todas as funcionalidades em qualquer plano; sem fidelidade e sem percentual sobre as vendas
+- Pagamento pela comanda (opcional): o cliente paga uma taxa de serviço de R$ 1,50 por pagamento, somada à conta
+
+## Páginas
+
+- [Página inicial](https://www.comandaunica.com.br/): apresentação, funcionalidades, preços e perguntas frequentes
+- [Criar conta](https://www.comandaunica.com.br/criar-conta): cadastro gratuito do estabelecimento
+- [Termos de Uso](https://www.comandaunica.com.br/termos-de-uso)
+- [Política de Privacidade](https://www.comandaunica.com.br/politica-de-privacidade)
+
+## Contato
+
+- [Instagram](https://www.instagram.com/comandaunica/)

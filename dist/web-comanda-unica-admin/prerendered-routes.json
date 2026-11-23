@@ -1,0 +1,8 @@
+{
+  "routes": [
+    "/",
+    "/criar-conta",
+    "/politica-de-privacidade",
+    "/termos-de-uso"
+  ]
+}

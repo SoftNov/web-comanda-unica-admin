@@ -16,8 +16,8 @@ export class AuthShellComponent {
   readonly year = new Date().getFullYear();
 
   readonly highlights: string[] = [
-    'Sem mensalidade — pague apenas pelas comandas utilizadas',
-    'Usuários, mesas e comandas ilimitados',
+    'Grátis até 5 mesas; acima disso, a partir de R$ 150/mês',
+    'Sem fidelidade e sem percentual sobre as vendas',
     'Implantação rápida, 100% na nuvem'
   ];
 }

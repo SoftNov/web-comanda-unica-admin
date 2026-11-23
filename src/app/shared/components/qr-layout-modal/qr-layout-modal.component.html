@@ -1,0 +1,124 @@
+<div class="modal-backdrop" (click)="close()">
+  <div class="modal-card card qr-layout" (click)="$event.stopPropagation()">
+    <div class="modal-card__header">
+      <h2 class="step-heading">Personalizar QR Code</h2>
+      <button type="button" class="icon-btn" (click)="close()" aria-label="Fechar">
+        <span class="material-icons" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <p class="field__hint">
+      Vale para a plaquinha das mesas e para os passes de consumo. Nome e logo vêm do cadastro de
+      <strong>{{ companyName() || 'sua empresa' }}</strong>{{ hasLogo() ? '' : ' (sem logo cadastrada)' }}.
+    </p>
+
+    @if (isLoading()) {
+      <p class="field__hint">Carregando…</p>
+    } @else if (loadError()) {
+      <div class="form-alert form-alert--error" role="alert">
+        <span class="material-icons" aria-hidden="true">error_outline</span>
+        {{ loadError() }}
+      </div>
+    } @else {
+      @if (!customized()) {
+        <div class="form-alert form-alert--info qr-layout__notice">
+          <span class="material-icons" aria-hidden="true">info_outline</span>
+          Preenchemos com o horário de funcionamento e o WhatsApp do cadastro. Ajuste e salve.
+        </div>
+      }
+
+      <div class="qr-layout__body">
+        <form class="qr-layout__form" (submit)="$event.preventDefault(); save()">
+          <div class="field__row qr-layout__notes">
+            <div class="field">
+              <label class="field__label" for="qr-left-note">Lateral esquerda</label>
+              <textarea
+                id="qr-left-note"
+                class="field__input qr-layout__textarea"
+                rows="6"
+                [attr.maxlength]="noteMaxLength"
+                placeholder="Horário de funcionamento&#10;Seg a Sex&#10;18h às 23h"
+                name="leftNote"
+                [ngModel]="leftNote()"
+                (ngModelChange)="leftNote.set($event); refreshPreview()"
+              ></textarea>
+              @if (businessHoursSuggestion()) {
+                <button type="button" class="link-btn" (click)="useBusinessHours()">
+                  Usar horário de funcionamento
+                </button>
+              }
+            </div>
+            <div class="field">
+              <label class="field__label" for="qr-right-note">Lateral direita</label>
+              <textarea
+                id="qr-right-note"
+                class="field__input qr-layout__textarea"
+                rows="6"
+                [attr.maxlength]="noteMaxLength"
+                placeholder="Aceitamos&#10;Visa, Mastercard, Elo e Pix"
+                name="rightNote"
+                [ngModel]="rightNote()"
+                (ngModelChange)="rightNote.set($event); refreshPreview()"
+              ></textarea>
+            </div>
+          </div>
+          <span class="field__hint">
+            Com mais de uma linha, a primeira sai em destaque (como título). Em branco, a lateral não aparece.
+          </span>
+
+          <h3 class="qr-layout__subheading">Redes sociais (embaixo do QR)</h3>
+          <div class="field">
+            <label class="field__label" for="qr-instagram">
+              <app-social-icon name="instagram" /> Instagram
+            </label>
+            <div class="field__control">
+              <input id="qr-instagram" type="text" class="field__input" maxlength="100" placeholder="@seubar"
+                     name="instagram" [ngModel]="instagram()" (ngModelChange)="instagram.set($event); refreshPreview()">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="qr-facebook">
+              <app-social-icon name="facebook" /> Facebook
+            </label>
+            <div class="field__control">
+              <input id="qr-facebook" type="text" class="field__input" maxlength="100" placeholder="@seubar"
+                     name="facebook" [ngModel]="facebook()" (ngModelChange)="facebook.set($event); refreshPreview()">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="qr-whatsapp">
+              <app-social-icon name="whatsapp" /> WhatsApp
+            </label>
+            <div class="field__control">
+              <input id="qr-whatsapp" type="tel" class="field__input" maxlength="30" placeholder="(34) 99999-9999"
+                     name="whatsapp" [ngModel]="whatsapp()" (ngModelChange)="whatsapp.set($event); refreshPreview()">
+            </div>
+          </div>
+          <span class="field__hint">Aceita &#64;usuario ou o link do perfil. Em branco, não aparece.</span>
+
+          @if (saveError()) {
+            <div class="form-alert form-alert--error" role="alert">
+              <span class="material-icons" aria-hidden="true">error_outline</span>
+              {{ saveError() }}
+            </div>
+          }
+
+          <div class="step-actions">
+            <button type="button" class="btn btn--ghost" appRipple (click)="close()">Cancelar</button>
+            <button type="submit" class="btn btn--primary" appRipple [disabled]="isSaving()">
+              {{ isSaving() ? 'Salvando…' : 'Salvar' }}
+            </button>
+          </div>
+        </form>
+
+        <div class="qr-layout__preview" [class.qr-layout__preview--loading]="isPreviewLoading()">
+          <span class="field__label">Pré-visualização</span>
+          @if (previewUrl()) {
+            <img [src]="previewUrl()" alt="Pré-visualização da plaquinha de QR Code">
+          } @else {
+            <p class="field__hint">Gerando…</p>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

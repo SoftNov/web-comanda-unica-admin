@@ -376,7 +376,7 @@
 .qr-modal__image {
   display: block;
   width: 100%;
-  max-width: 280px;
+  max-width: 100%; // plaquinha completa (nome, laterais, redes) — ver QrCodeServiceImpl
   margin: 16px auto 8px;
   border-radius: var(--radius-sm);
   background: #fff;

@@ -1,0 +1,1 @@
+import{a}from"./chunk-IZNGGPCE.js";import"./chunk-FOZ7KJMV.js";import"./chunk-2Y6VLPXK.js";import"./chunk-52HAHNJF.js";import"./chunk-HOPTKAV7.js";import"./chunk-J2AWX6MF.js";import"./chunk-4L3XWN57.js";import"./chunk-SJP5FMGR.js";import"./chunk-DY6L4XLE.js";import"./chunk-IUFHB4OC.js";import"./chunk-IU6JJVQ6.js";export{a as PedidosComponent};

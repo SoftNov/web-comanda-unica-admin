@@ -1,0 +1,1 @@
+import{a as t}from"./chunk-J2AWX6MF.js";import{g as o}from"./chunk-IUFHB4OC.js";import{ma as e}from"./chunk-IU6JJVQ6.js";function c(r){return"/painel/dashboard"}var d=()=>{let r=e(t),n=e(o),i=r.selectedCompany()?.profileCode??null;return n.createUrlTree([c(i)])};export{c as a,d as b};

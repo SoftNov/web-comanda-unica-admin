@@ -51,6 +51,13 @@ export const ADMIN_MENU_SEGMENTS: MenuSegment[] = [
         roles: ['OWNER', 'COMMERCIAL', 'ADMIN', 'MANAGER', 'WAITER']
       },
       {
+        label: 'Rodízio',
+        icon: 'restaurant',
+        route: '/painel/rodizio',
+        roles: ['OWNER', 'COMMERCIAL', 'ADMIN', 'MANAGER', 'CASHIER', 'WAITER'],
+        requiresConsumptionPass: true
+      },
+      {
         label: 'Controle de Saída',
         icon: 'qr_code_scanner',
         route: '/painel/controle-saida',

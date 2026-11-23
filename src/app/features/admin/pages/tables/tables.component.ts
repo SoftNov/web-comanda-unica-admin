@@ -27,6 +27,7 @@ import { brDateTimeFormat, parseApiDate } from '../../../../shared/utils/datetim
 import { AuthService } from '../../../auth/services/auth.service';
 
 import { formatTableLabel } from '../../../../shared/utils/table-label.util';
+import { QrLayoutModalComponent } from '../../../../shared/components/qr-layout-modal/qr-layout-modal.component';
 const PAGE_SIZE = 12;
 // Mesmo teto da API (CreateRestaurantTableBatchRequest.MAX_QUANTITY).
 const MAX_BATCH_TABLES = 100;
@@ -52,7 +53,7 @@ type BulkTableAction = 'enable' | 'disable' | 'delete';
 @Component({
   selector: 'app-admin-tables',
   standalone: true,
-  imports: [ReactiveFormsModule, RippleDirective],
+  imports: [ReactiveFormsModule, RippleDirective, QrLayoutModalComponent],
   templateUrl: './tables.component.html',
   styleUrl: './tables.component.scss'
 })
@@ -116,6 +117,8 @@ export class TablesComponent {
 
   readonly isPrintingAllQr = signal(false);
   readonly printAllQrError = signal<string | null>(null);
+  readonly showQrLayout = signal(false);
+  readonly qrLayoutSaved = signal<string | null>(null);
 
   readonly tableForm = this.fb.nonNullable.group({
     sectorId: ['', Validators.required],
@@ -554,6 +557,17 @@ export class TablesComponent {
     });
   }
 
+  // --- Personalizar QR Code (plaquinha: nome/logo, laterais e redes sociais) ----------
+  onQrLayoutSaved(): void {
+    this.showQrLayout.set(false);
+    this.qrLayoutSaved.set('Layout do QR Code salvo. As próximas impressões já saem com ele.');
+    autoDismiss(this.qrLayoutSaved, null);
+    const table = this.qrModalTable();
+    if (table) {
+      this.openQrModal(table);
+    }
+  }
+
   closeQrModal(): void {
     const url = this.qrImageUrl();
     if (url) {
@@ -600,6 +614,7 @@ export class TablesComponent {
         const image = printWindow.document.createElement('img');
         image.src = url;
         image.style.maxWidth = '100%';
+        image.style.maxHeight = '100vh';
         image.onload = () => printWindow.print();
         printWindow.document.body.appendChild(image);
       },
@@ -677,9 +692,7 @@ export class TablesComponent {
         '.qr-page { display: flex; flex-direction: column; align-items: center; justify-content: center; ' +
         'height: 100vh; padding: 24px; page-break-after: always; text-align: center; } ' +
         '.qr-page:last-child { page-break-after: auto; } ' +
-        '.qr-page img { max-width: 80%; max-height: 65vh; } ' +
-        '.qr-page h2 { margin: 20px 0 4px; font-size: 1.5rem; } ' +
-        '.qr-page p { margin: 0; color: #555; }' +
+        '.qr-page img { max-width: 100%; max-height: calc(100vh - 48px); object-fit: contain; }' +
         '</style></head><body></body></html>'
     );
     doc.close();
@@ -688,17 +701,12 @@ export class TablesComponent {
       const page = doc.createElement('div');
       page.className = 'qr-page';
 
+      // A plaquinha já traz nome/logo do estabelecimento, número da mesa, setor e redes sociais
+      // (ver QrCodeServiceImpl#generateCardPng no backend).
       const img = doc.createElement('img');
       img.src = url;
+      img.alt = `QR Code — Mesa ${table.number}`;
       page.appendChild(img);
-
-      const title = doc.createElement('h2');
-      title.textContent = `Mesa ${table.number}${table.name ? ' — ' + table.name : ''}`;
-      page.appendChild(title);
-
-      const subtitle = doc.createElement('p');
-      subtitle.textContent = table.sectorName;
-      page.appendChild(subtitle);
 
       doc.body.appendChild(page);
     });

@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+# /entrar, /recuperar-senha, /ativar-conta e /escolher-empresa NÃO ficam aqui de propósito:
+# elas têm "noindex" na página, e o Google só enxerga o noindex se puder rastreá-las.
+Disallow: /painel
+Disallow: /downloads/
 
 Sitemap: https://www.comandaunica.com.br/sitemap.xml

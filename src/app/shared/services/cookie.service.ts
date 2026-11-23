@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 
 export interface CookieOptions {
   maxAgeSeconds?: number;
@@ -7,10 +8,26 @@ export interface CookieOptions {
   secure?: boolean;
 }
 
+/**
+ * Cookies só existem no navegador. No pré-render (build das páginas públicas) não há sessão:
+ * get() devolve null e set()/delete() não fazem nada.
+ */
 @Injectable({ providedIn: 'root' })
 export class CookieService {
+  private readonly document = inject(DOCUMENT);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   set(name: string, value: string, options: CookieOptions = {}): void {
-    const { maxAgeSeconds, path = '/', sameSite = 'Strict', secure = location.protocol === 'https:' } = options;
+    if (!this.isBrowser) {
+      return;
+    }
+
+    const {
+      maxAgeSeconds,
+      path = '/',
+      sameSite = 'Strict',
+      secure = this.document.location.protocol === 'https:'
+    } = options;
 
     let cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; path=${path}; SameSite=${sameSite}`;
 
@@ -21,12 +38,16 @@ export class CookieService {
       cookie += '; Secure';
     }
 
-    document.cookie = cookie;
+    this.document.cookie = cookie;
   }
 
   get(name: string): string | null {
+    if (!this.isBrowser) {
+      return null;
+    }
+
     const target = `${encodeURIComponent(name)}=`;
-    const cookies = document.cookie.split(';');
+    const cookies = this.document.cookie.split(';');
 
     for (const raw of cookies) {
       const cookie = raw.trim();
@@ -39,6 +60,10 @@ export class CookieService {
   }
 
   delete(name: string, path = '/'): void {
-    document.cookie = `${encodeURIComponent(name)}=; path=${path}; max-age=0; SameSite=Strict`;
+    if (!this.isBrowser) {
+      return;
+    }
+
+    this.document.cookie = `${encodeURIComponent(name)}=; path=${path}; max-age=0; SameSite=Strict`;
   }
 }

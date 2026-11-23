@@ -27,7 +27,7 @@ export const routes: Routes = [
   {
     path: 'criar-conta',
     loadComponent: () => import('./features/auth/pages/register/register.component').then((m) => m.RegisterComponent),
-    title: 'Criar Conta — Comanda Única'
+    title: 'Criar conta grátis: sistema de comanda digital | Comanda Única'
   },
   {
     path: 'ativar-conta/:token',
@@ -124,6 +124,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/pages/controle-saida/controle-saida.component').then((m) => m.ControleSaidaComponent),
         title: 'Controle de Saída — Comanda Única'
+      },
+      {
+        // Rodízio: entrada com o Passe de Consumo (tipo + adultos/crianças) e cadastro dos tipos.
+        path: 'rodizio',
+        canActivate: [profileGuard(['OWNER', 'COMMERCIAL', 'ADMIN', 'MANAGER', 'CASHIER', 'WAITER'])],
+        loadComponent: () => import('./features/admin/pages/rodizio/rodizio.component').then((m) => m.RodizioComponent),
+        title: 'Rodízio — Comanda Única'
       },
       {
         path: 'passes-consumo',

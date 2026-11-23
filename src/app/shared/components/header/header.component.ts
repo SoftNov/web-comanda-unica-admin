@@ -4,7 +4,10 @@ import { RippleDirective } from '../../directives/ripple.directive';
 
 interface NavLink {
   label: string;
-  fragment: string;
+  /** Âncora na home (ex.: 'recursos'). */
+  fragment?: string;
+  /** Link externo (site de conteúdo). Ajuda o Google a descobrir e dar peso às páginas do blog. */
+  href?: string;
 }
 
 @Component({
@@ -24,6 +27,7 @@ export class HeaderComponent {
     { label: 'Diferenciais', fragment: 'diferenciais' },
     { label: 'Preços', fragment: 'precos' },
     { label: 'FAQ', fragment: 'faq' },
+    { label: 'Blog', href: 'https://blog.comandaunica.com.br' },
     { label: 'Contato', fragment: 'contato' }
   ];
 

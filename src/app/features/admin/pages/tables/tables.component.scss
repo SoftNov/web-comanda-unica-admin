@@ -193,7 +193,7 @@
   padding: 16px 0;
 
   img {
-    max-width: 220px;
+    max-width: 100%; // plaquinha completa (nome, laterais, redes) — ver QrCodeServiceImpl
     width: 100%;
     border-radius: var(--radius-sm);
     background: #fff;

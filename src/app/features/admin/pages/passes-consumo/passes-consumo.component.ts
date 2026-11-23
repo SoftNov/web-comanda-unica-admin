@@ -16,6 +16,7 @@ import { autoDismiss } from '../../../../shared/utils/auto-dismiss.util';
 import { brDateTimeFormat, parseApiDate } from '../../../../shared/utils/datetime.util';
 
 import { formatTableLabel } from '../../../../shared/utils/table-label.util';
+import { QrLayoutModalComponent } from '../../../../shared/components/qr-layout-modal/qr-layout-modal.component';
 const PAGE_SIZE = 20;
 
 const STATUS_LABELS: Record<ConsumptionPassStatus, string> = {
@@ -44,7 +45,7 @@ const EVENT_LABELS: Record<ConsumptionPassEventType, string> = {
 @Component({
   selector: 'app-admin-passes-consumo',
   standalone: true,
-  imports: [FormsModule, RippleDirective, RouterLink],
+  imports: [FormsModule, RippleDirective, RouterLink, QrLayoutModalComponent],
   templateUrl: './passes-consumo.component.html',
   styleUrl: './passes-consumo.component.scss'
 })
@@ -98,6 +99,7 @@ export class PassesConsumoComponent implements OnInit, OnDestroy {
 
   // --- QR -----------------------------------------------------------------------
   readonly qrPass = signal<ConsumptionPassResponse | null>(null);
+  readonly showQrLayout = signal(false);
   readonly qrImageUrl = signal<string | null>(null);
 
   // --- Bloquear -----------------------------------------------------------------
@@ -349,6 +351,16 @@ export class PassesConsumoComponent implements OnInit, OnDestroy {
   closeQr(): void {
     this.qrPass.set(null);
     this.revokeQrUrl();
+  }
+
+  // --- Personalizar QR Code (plaquinha: nome/logo, laterais e redes sociais) ----------
+  onQrLayoutSaved(): void {
+    this.showQrLayout.set(false);
+    this.flashSuccess('Layout do QR Code salvo. Os próximos cartões impressos já saem com ele.');
+    const pass = this.qrPass();
+    if (pass) {
+      this.openQr(pass);
+    }
   }
 
   printQr(pass: ConsumptionPassResponse): void {

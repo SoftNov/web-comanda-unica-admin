@@ -8,7 +8,7 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
-RUN npx ng build --configuration=$CONFIGURATION
+RUN npx ng build --configuration=$CONFIGURATION && node scripts/gerar-csr-shell.mjs
 
 # Etapa 2: servir com Nginx
 FROM nginx:alpine AS runtime

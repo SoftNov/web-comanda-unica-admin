@@ -51,6 +51,13 @@ export interface StaffOrderItemRequest {
   notes?: string;
 }
 
+export interface RodizioCheckInRequest {
+  token: string;
+  rodizioTypeId: string;
+  adults: number;
+  children: number;
+}
+
 export interface CreateStaffOrderRequest {
   items: StaffOrderItemRequest[];
   notes?: string;
@@ -96,6 +103,12 @@ export class StaffOrderService {
 
   createOrder(tableId: string, payload: CreateStaffOrderRequest): Observable<StaffComandaResponse> {
     return this.http.post<StaffComandaResponse>(`${this.baseUrl}/api/v1/staff/tables/${tableId}/comanda/orders`, payload);
+  }
+
+  // Entrada do rodízio: vincula o cartão LIVRE na mesa informada (a tela usa o Balcão) e já lança o
+  // rodízio na comanda dele (ver StaffOrderServiceImpl#checkInRodizio na API).
+  checkInRodizio(tableId: string, payload: RodizioCheckInRequest): Observable<StaffComandaResponse> {
+    return this.http.post<StaffComandaResponse>(`${this.baseUrl}/api/v1/staff/tables/${tableId}/comanda/rodizio`, payload);
   }
 
   cancelOrder(tableId: string, orderId: string, reason: string): Observable<StaffComandaResponse> {

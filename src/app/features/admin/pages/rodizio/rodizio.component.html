@@ -1,0 +1,324 @@
+<div class="page-header page-header--row">
+  <div>
+    <h1 class="page-title">Rodízio</h1>
+    <p class="page-subtitle">
+      Na entrega do cartão de consumo, informe o tipo de rodízio e quantas pessoas. O cartão já sai com o rodízio na
+      comanda, no Balcão; quando o grupo sentar e escanear a mesa, a comanda passa para ela.
+    </p>
+  </div>
+</div>
+
+@if (!passEnabled()) {
+  <div class="form-alert form-alert--info" role="status">
+    <span class="material-icons" aria-hidden="true">info</span>
+    O rodízio usa o cartão de consumo, que está desligado neste estabelecimento. Para ativar, acesse
+    Cadastros › Passes de Consumo.
+  </div>
+}
+
+@if (canManage()) {
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="activeTab() === 'entrada'"
+            [attr.aria-selected]="activeTab() === 'entrada'" (click)="setTab('entrada')">
+      <span class="material-icons" aria-hidden="true">login</span>
+      Entrada
+    </button>
+    <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="activeTab() === 'tipos'"
+            [attr.aria-selected]="activeTab() === 'tipos'" (click)="setTab('tipos')">
+      <span class="material-icons" aria-hidden="true">tune</span>
+      Tipos de rodízio
+    </button>
+  </div>
+}
+
+@if (activeTab() === 'entrada') {
+  @if (lastCheckIn(); as last) {
+    <div class="form-alert form-alert--success checkin-success" role="status">
+      <span class="material-icons" aria-hidden="true">check_circle</span>
+      <div>
+        <strong>Cartão {{ last.passNumber != null ? 'Nº ' + last.passNumber : last.token }} entregue</strong> —
+        {{ last.typeName }}, {{ last.people }}: {{ formatCurrency(last.total) }} lançado na comanda.
+      </div>
+    </div>
+  }
+
+  <form class="card checkin" (submit)="$event.preventDefault(); submitCheckIn()">
+    <!-- 1. Cartão -->
+    <section class="checkin__step">
+      <h2 class="checkin__heading"><span class="checkin__badge">1</span> Cartão de consumo</h2>
+      <div class="scan-row">
+        <div class="field scan-row__field">
+          <label class="field__label" for="rodizio-token">Código do cartão</label>
+          <div class="field__control">
+            <input
+              #tokenInput
+              id="rodizio-token"
+              type="text"
+              class="field__input scan-row__input"
+              placeholder="CMU-XXXXXXXXXX"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="40"
+              name="token"
+              [ngModel]="token()"
+              (ngModelChange)="onTokenInput($event)"
+              (keydown.enter)="onTokenEnter($event)"
+              [disabled]="isSubmitting()"
+            >
+          </div>
+          <span class="field__hint">Leitor USB: é só escanear com o cursor neste campo.</span>
+        </div>
+        <button type="button" class="btn btn--ghost scan-row__camera" appRipple (click)="scanning.set(!scanning())">
+          <span class="material-icons" aria-hidden="true">qr_code_scanner</span>
+          {{ scanning() ? 'Fechar câmera' : 'Câmera' }}
+        </button>
+      </div>
+      @if (scanning()) {
+        <div class="checkin__camera">
+          <app-qr-scanner (scanned)="onScanned($event)" (closed)="scanning.set(false)"></app-qr-scanner>
+        </div>
+      }
+    </section>
+
+    <!-- 2. Tipo -->
+    <section class="checkin__step">
+      <h2 class="checkin__heading"><span class="checkin__badge">2</span> Tipo de rodízio</h2>
+      @if (isLoadingTypes()) {
+        <p class="field__hint">Carregando…</p>
+      } @else if (typesError()) {
+        <div class="form-alert form-alert--error" role="alert">
+          <span class="material-icons" aria-hidden="true">error_outline</span>
+          {{ typesError() }}
+        </div>
+      } @else if (activeTypes().length === 0) {
+        <p class="field__hint">
+          Nenhum tipo de rodízio ativo.
+          @if (canManage()) {
+            <button type="button" class="link-btn" (click)="setTab('tipos')">Cadastrar tipos de rodízio</button>
+          } @else {
+            Peça ao gerente para cadastrar.
+          }
+        </p>
+      } @else {
+        <div class="type-options" role="radiogroup" aria-label="Tipo de rodízio">
+          @for (type of activeTypes(); track type.id) {
+            <label class="type-option" [class.type-option--selected]="selectedTypeId() === type.id">
+              <input type="radio" name="rodizioType" [value]="type.id" [checked]="selectedTypeId() === type.id"
+                     (change)="selectedTypeId.set(type.id)">
+              <span class="type-option__name">{{ type.name }}</span>
+              <span class="type-option__prices">
+                Adulto {{ formatCurrency(type.adultPrice) }} ·
+                Criança {{ type.childPrice > 0 ? formatCurrency(type.childPrice) : 'isenta' }}
+              </span>
+              @if (type.description) {
+                <span class="type-option__description">{{ type.description }}</span>
+              }
+            </label>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- 3. Pessoas -->
+    <section class="checkin__step">
+      <h2 class="checkin__heading"><span class="checkin__badge">3</span> Pessoas</h2>
+      <div class="people">
+        <div class="people__group">
+          <span class="field__label">Adultos</span>
+          <div class="stepper">
+            <button type="button" class="stepper__btn" aria-label="Menos um adulto" [disabled]="adults() <= 0" (click)="changeAdults(-1)">
+              <span class="material-icons" aria-hidden="true">remove</span>
+            </button>
+            <span class="stepper__value" aria-live="polite">{{ adults() }}</span>
+            <button type="button" class="stepper__btn" aria-label="Mais um adulto" (click)="changeAdults(1)">
+              <span class="material-icons" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+        <div class="people__group">
+          <span class="field__label">Crianças</span>
+          <div class="stepper">
+            <button type="button" class="stepper__btn" aria-label="Menos uma criança" [disabled]="children() <= 0" (click)="changeChildren(-1)">
+              <span class="material-icons" aria-hidden="true">remove</span>
+            </button>
+            <span class="stepper__value" aria-live="polite">{{ children() }}</span>
+            <button type="button" class="stepper__btn" aria-label="Mais uma criança" (click)="changeChildren(1)">
+              <span class="material-icons" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    @if (checkInError()) {
+      <div class="form-alert form-alert--error" role="alert">
+        <span class="material-icons" aria-hidden="true">error_outline</span>
+        {{ checkInError() }}
+      </div>
+    }
+
+    <footer class="checkin__footer">
+      <div class="checkin__total">
+        <span class="field__hint">Total do rodízio</span>
+        <strong>{{ formatCurrency(total()) }}</strong>
+        @if (selectedType(); as type) {
+          <span class="field__hint">{{ type.name }} — {{ describePeople(adults(), children()) || 'nenhuma pessoa' }}</span>
+        }
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg" appRipple [disabled]="!canSubmit()">
+        <span class="material-icons" aria-hidden="true">check</span>
+        {{ isSubmitting() ? 'Registrando…' : 'Confirmar entrada' }}
+      </button>
+    </footer>
+  </form>
+}
+
+@if (activeTab() === 'tipos' && canManage()) {
+  @if (typeSuccess()) {
+    <div class="form-alert form-alert--success" role="status">
+      <span class="material-icons" aria-hidden="true">check_circle</span>
+      {{ typeSuccess() }}
+    </div>
+  }
+  @if (typesError()) {
+    <div class="form-alert form-alert--error" role="alert">
+      <span class="material-icons" aria-hidden="true">error_outline</span>
+      {{ typesError() }}
+    </div>
+  }
+
+  <section class="card types-card">
+    <div class="types-card__header">
+      <p class="field__hint">
+        O preço vale para as próximas entradas — mudar não altera rodízios já lançados. Tipo desativado some da entrada.
+      </p>
+      <button type="button" class="btn btn--primary" appRipple (click)="openNewType()">
+        <span class="material-icons" aria-hidden="true">add</span>
+        Novo tipo
+      </button>
+    </div>
+
+    @if (types().length === 0 && !isLoadingTypes()) {
+      <p class="field__hint types-card__empty">Nenhum tipo cadastrado ainda. Ex.: "Rodízio Completo", "Rodízio de Pizza".</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="types-table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th class="num">Adulto</th>
+              <th class="num">Criança</th>
+              <th>Situação</th>
+              <th class="actions"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (type of types(); track type.id) {
+              <tr [class.types-table__row--inactive]="!type.active">
+                <td>
+                  <strong>{{ type.name }}</strong>
+                  @if (type.description) {
+                    <span class="types-table__description">{{ type.description }}</span>
+                  }
+                </td>
+                <td class="num">{{ formatCurrency(type.adultPrice) }}</td>
+                <td class="num">{{ type.childPrice > 0 ? formatCurrency(type.childPrice) : 'Isenta' }}</td>
+                <td>
+                  <span class="status-pill" [class.status-pill--off]="!type.active">{{ type.active ? 'Ativo' : 'Inativo' }}</span>
+                </td>
+                <td class="actions">
+                  <button type="button" class="icon-btn" title="Editar" (click)="openEditType(type)">
+                    <span class="material-icons" aria-hidden="true">edit</span>
+                  </button>
+                  <button type="button" class="icon-btn" [title]="type.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(type)">
+                    <span class="material-icons" aria-hidden="true">{{ type.active ? 'toggle_on' : 'toggle_off' }}</span>
+                  </button>
+                  <button type="button" class="icon-btn icon-btn--danger" title="Excluir" (click)="deleteType(type)">
+                    <span class="material-icons" aria-hidden="true">delete</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+
+<!-- Cadastro/edição de tipo -->
+@if (typeForm(); as form) {
+  <div class="modal-backdrop" (click)="closeTypeForm()">
+    <div class="modal-card modal-card--sm card" (click)="$event.stopPropagation()">
+      <div class="modal-card__header">
+        <h2 class="step-heading">{{ form.id ? 'Editar rodízio' : 'Novo tipo de rodízio' }}</h2>
+        <button type="button" class="icon-btn" (click)="closeTypeForm()" aria-label="Fechar">
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form (submit)="$event.preventDefault(); saveType()">
+        <div class="field">
+          <label class="field__label" for="type-name">Nome</label>
+          <div class="field__control">
+            <input id="type-name" type="text" class="field__input" maxlength="80" placeholder="Rodízio Completo"
+                   name="name" [ngModel]="form.name" (ngModelChange)="updateTypeForm('name', $event)">
+          </div>
+          <span class="field__hint">Aparece na comanda do cliente: "{{ form.name || 'Rodízio Completo' }} (adulto)".</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="type-description">Descrição <span class="field__optional">(opcional)</span></label>
+          <div class="field__control">
+            <input id="type-description" type="text" class="field__input" maxlength="300" placeholder="Carnes, buffet e sobremesa"
+                   name="description" [ngModel]="form.description" (ngModelChange)="updateTypeForm('description', $event)">
+          </div>
+        </div>
+        <div class="field__row">
+          <div class="field">
+            <label class="field__label" for="type-adult">Preço por adulto (R$)</label>
+            <div class="field__control">
+              <input id="type-adult" type="number" class="field__input" min="0" step="0.01" placeholder="89,90"
+                     name="adultPrice" [ngModel]="form.adultPrice" (ngModelChange)="updateTypeForm('adultPrice', $event)">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="type-child">Preço por criança (R$)</label>
+            <div class="field__control">
+              <input id="type-child" type="number" class="field__input" min="0" step="0.01" placeholder="0 = isenta"
+                     name="childPrice" [ngModel]="form.childPrice" (ngModelChange)="updateTypeForm('childPrice', $event)">
+            </div>
+            <span class="field__hint">0 para criança isenta.</span>
+          </div>
+        </div>
+        <div class="field__row">
+          <div class="field">
+            <label class="field__label" for="type-order">Ordem na entrada</label>
+            <div class="field__control">
+              <input id="type-order" type="number" class="field__input" min="0" max="9999" step="1"
+                     name="displayOrder" [ngModel]="form.displayOrder" (ngModelChange)="updateTypeForm('displayOrder', $event)">
+            </div>
+          </div>
+          <label class="field__checkbox type-active">
+            <input type="checkbox" name="active" [ngModel]="form.active" (ngModelChange)="updateTypeForm('active', $event)">
+            Ativo
+          </label>
+        </div>
+
+        @if (typeFormError()) {
+          <div class="form-alert form-alert--error" role="alert">
+            <span class="material-icons" aria-hidden="true">error_outline</span>
+            {{ typeFormError() }}
+          </div>
+        }
+
+        <div class="step-actions">
+          <button type="button" class="btn btn--ghost" appRipple (click)="closeTypeForm()">Cancelar</button>
+          <button type="submit" class="btn btn--primary" appRipple [disabled]="isSavingType()">
+            {{ isSavingType() ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

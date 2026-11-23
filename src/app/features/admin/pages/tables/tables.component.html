@@ -7,6 +7,13 @@
   </div>
   <div class="page-header__actions">
     @if (activeTab() === 'mesas') {
+      @if (canManageTables()) {
+        <button type="button" class="btn btn--ghost" appRipple (click)="showQrLayout.set(true)"
+                title="Nome, logo, observações nas laterais e redes sociais da plaquinha">
+          <span class="material-icons" aria-hidden="true">tune</span>
+          Personalizar QR Code
+        </button>
+      }
       <button type="button" class="btn btn--ghost" appRipple [disabled]="isPrintingAllQr()" (click)="printAllQrCodes()">
         <span class="material-icons" aria-hidden="true">print</span>
         {{ isPrintingAllQr() ? 'Preparando…' : 'Imprimir QR Codes' }}
@@ -38,6 +45,13 @@
     Setores
   </button>
 </div>
+
+@if (qrLayoutSaved()) {
+  <div class="form-alert form-alert--success" role="status">
+    <span class="material-icons" aria-hidden="true">check_circle</span>
+    {{ qrLayoutSaved() }}
+  </div>
+}
 
 @if (printAllQrError()) {
   <div class="form-alert form-alert--error" role="alert">
@@ -709,4 +723,9 @@
       </div>
     </div>
   </div>
+}
+
+<!-- Personalizar QR Code -->
+@if (showQrLayout()) {
+  <app-qr-layout-modal (closed)="showQrLayout.set(false)" (saved)="onQrLayoutSaved()" />
 }

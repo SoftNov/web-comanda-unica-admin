@@ -53,6 +53,10 @@ export class App {
 
     if (description) {
       this.meta.updateTag({ name: 'description', content: description });
+      // Prévia ao compartilhar o link (WhatsApp, Facebook...) com a URL e o texto da própria página.
+      this.meta.updateTag({ property: 'og:url', content: SITE_URL + path });
+      this.meta.updateTag({ property: 'og:description', content: description });
+      this.meta.updateTag({ name: 'twitter:description', content: description });
       this.meta.updateTag({ name: 'robots', content: 'index, follow' });
     } else {
       this.meta.updateTag({ name: 'robots', content: 'noindex, follow' });
