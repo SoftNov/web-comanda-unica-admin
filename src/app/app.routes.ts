@@ -203,6 +203,12 @@ export const routes: Routes = [
         title: 'Lead — Comanda Única'
       },
       {
+        path: 'videoaulas',
+        canActivate: [platformAdminGuard],
+        loadComponent: () => import('./features/admin/pages/videoaulas/videoaulas.component').then((m) => m.VideoaulasComponent),
+        title: 'Videoaulas — Comanda Única'
+      },
+      {
         path: 'funcionarios',
         canActivate: [profileGuard(['ADMIN', 'OWNER', 'COMMERCIAL', 'MANAGER'])],
         loadComponent: () => import('./features/admin/pages/employees/employees.component').then((m) => m.EmployeesComponent),
@@ -263,6 +269,13 @@ export const routes: Routes = [
       },
       { path: '**', canActivate: [homeGuard], children: [] }
     ]
+  },
+  {
+    // Pública (sem login): videoaulas cadastradas no menu "Videoaulas". Fora do prerender — a lista
+    // vem da API no navegador. ?perfil=WAITER abre já filtrada.
+    path: 'treinamento',
+    loadComponent: () => import('./features/training/pages/training/training.component').then((m) => m.TrainingComponent),
+    title: 'Treinamento: videoaulas da Comanda Única'
   },
   {
     path: 'termos-de-uso',

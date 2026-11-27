@@ -1,0 +1,112 @@
+<app-header />
+
+<main id="main-content" class="training section">
+  <div class="container">
+    <div class="training__intro">
+      <span class="eyebrow">Treinamento</span>
+      <h1 class="training__title">Aprenda a usar a Comanda Única</h1>
+      <p class="training__subtitle">
+        Videoaulas curtas, do cadastro ao fechamento da conta. Escolha a sua função para ver as aulas certas para você.
+      </p>
+    </div>
+
+    @if (availableProfiles().length > 0) {
+      <div class="training__filters" role="tablist" aria-label="Filtrar por função">
+        <button type="button" role="tab" class="chip" [class.chip--on]="!selectedProfile()"
+                [attr.aria-selected]="!selectedProfile()" (click)="selectProfile(null)">
+          Todas as aulas
+        </button>
+        @for (profile of availableProfiles(); track profile.code) {
+          <button type="button" role="tab" class="chip" [class.chip--on]="selectedProfile() === profile.code"
+                  [attr.aria-selected]="selectedProfile() === profile.code" (click)="selectProfile(profile.code)">
+            {{ profile.label }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div class="training__layout">
+        <div class="player player--skeleton"></div>
+        <div class="lessons">
+          <div class="lesson lesson--skeleton"></div>
+          <div class="lesson lesson--skeleton"></div>
+          <div class="lesson lesson--skeleton"></div>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="form-alert form-alert--error" role="alert">
+        <span class="material-icons" aria-hidden="true">error_outline</span>
+        <span>{{ error() }}</span>
+      </div>
+    } @else if (lessons().length === 0) {
+      <div class="training__empty card">
+        <span class="material-icons" aria-hidden="true">ondemand_video</span>
+        <p>As videoaulas estão sendo preparadas. Volte em breve!</p>
+        <a routerLink="/criar-conta" class="btn btn--primary btn--sm">Criar minha conta grátis</a>
+      </div>
+    } @else {
+      <div class="training__layout">
+        @if (current(); as lesson) {
+          <section class="player" id="player" aria-live="polite">
+            <div class="player__frame">
+              @if (lesson.kind === 'iframe') {
+                <iframe [src]="lesson.safeSrc" [title]="lesson.video.title" loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              } @else {
+                <video [src]="lesson.src" controls playsinline preload="metadata" [attr.aria-label]="lesson.video.title"
+                       (ended)="next()"></video>
+              }
+            </div>
+            <div class="player__info">
+              <span class="player__count">Aula {{ currentIndex() + 1 }} de {{ lessons().length }}</span>
+              <h2 class="player__title">{{ lesson.video.title }}</h2>
+              @if (lesson.video.description) {
+                <p class="player__description">{{ lesson.video.description }}</p>
+              }
+              <div class="player__tags">
+                @for (code of lesson.video.profileCodes; track code) {
+                  <span class="tag">{{ profileLabel(code) }}</span>
+                } @empty {
+                  <span class="tag tag--all">Para todos</span>
+                }
+              </div>
+              @if (currentIndex() < lessons().length - 1) {
+                <button type="button" class="btn btn--ghost btn--sm player__next" (click)="next()">
+                  Próxima aula
+                  <span class="material-icons" aria-hidden="true">arrow_forward</span>
+                </button>
+              }
+            </div>
+          </section>
+        }
+
+        <ol class="lessons" aria-label="Aulas">
+          @for (lesson of lessons(); track lesson.video.id; let i = $index) {
+            <li>
+              <button type="button" class="lesson" [class.lesson--current]="playingId() === lesson.video.id"
+                      [attr.aria-current]="playingId() === lesson.video.id ? 'true' : null" (click)="play(lesson)">
+                <span class="lesson__number">
+                  @if (playingId() === lesson.video.id) {
+                    <span class="material-icons" aria-hidden="true">play_arrow</span>
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </span>
+                <span class="lesson__text">
+                  <span class="lesson__title">{{ lesson.video.title }}</span>
+                  @if (lesson.video.description) {
+                    <span class="lesson__description">{{ lesson.video.description }}</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  </div>
+</main>
+
+<app-footer />

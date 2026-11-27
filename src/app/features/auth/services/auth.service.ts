@@ -32,6 +32,8 @@ export interface LoginResponse {
   // Acesso ao painel financeiro da Comanda Única — fora do modelo de empresas, ver
   // PlatformAdminAccessAspect no backend.
   platformAdmin: boolean;
+  // true = o usuário já clicou em "Não mostrar mais" no aviso de treinamento (videoaulas).
+  trainingPromptDismissed: boolean;
 }
 
 export interface ApiErrorResponse {
@@ -84,6 +86,8 @@ interface SessionData {
   companies: CompanyAccessResponse[];
   selectedCompanyId: string | null;
   platformAdmin: boolean;
+  // Ausente em sessões gravadas antes das videoaulas: tratado como "ainda não dispensado".
+  trainingPromptDismissed?: boolean;
 }
 
 const SESSION_COOKIE = 'cu_session';
@@ -106,6 +110,8 @@ export class AuthService {
   });
   readonly companies = computed(() => this.session()?.companies ?? []);
   readonly isPlatformAdmin = computed(() => this.session()?.platformAdmin ?? false);
+  // Aviso de treinamento no painel: aparece a cada login até o usuário clicar em "Não mostrar mais".
+  readonly showTrainingPrompt = computed(() => !!this.session() && !this.session()?.trainingPromptDismissed);
 
   // Perfil em qualquer empresa do usuário, não só na selecionada — usado por telas fora do modelo de
   // empresas liberadas a um perfil além do platform admin (ex: COMMERCIAL nas Campanhas).
@@ -132,7 +138,8 @@ export class AuthService {
           fullName: response.fullName,
           companies: response.companies,
           selectedCompanyId: response.companies[0]?.companyId ?? null,
-          platformAdmin: response.platformAdmin
+          platformAdmin: response.platformAdmin,
+          trainingPromptDismissed: response.trainingPromptDismissed
         };
         // Descarta qualquer sessão/cache remanescente de um usuário anterior antes de
         // gravar a nova, evitando que dados de outra conta vazem para esta sessão.
@@ -219,6 +226,15 @@ export class AuthService {
       return;
     }
     this.persistSession({ ...session, companies: [...session.companies, company], selectedCompanyId: company.companyId });
+  }
+
+  // Chamado depois que a API gravou o "Não mostrar mais" (TrainingVideosService#dismissPrompt).
+  markTrainingPromptDismissed(): void {
+    const session = this.session();
+    if (!session) {
+      return;
+    }
+    this.persistSession({ ...session, trainingPromptDismissed: true });
   }
 
   private persistSession(session: SessionData): void {

@@ -4,6 +4,7 @@ import { AuthService, CompanyAccessResponse } from '../../../auth/services/auth.
 import { AccountsService } from '../../../../shared/services/accounts.service';
 import { ConsumptionPassesService } from '../../../../shared/services/consumption-passes.service';
 import { AddCompanyModalComponent } from '../../../../shared/components/add-company-modal/add-company-modal.component';
+import { TrainingPromptComponent } from '../../../../shared/components/training-prompt/training-prompt.component';
 import { resolveHomeRoute } from '../../../../core/guards/home.guard';
 import { ADMIN_MENU_SEGMENTS, MenuItem, MenuSegment } from '../../config/menu.config';
 import {
@@ -19,7 +20,7 @@ import { formatTableLabel } from '../../../../shared/utils/table-label.util';
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, AddCompanyModalComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AddCompanyModalComponent, TrainingPromptComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss'
 })

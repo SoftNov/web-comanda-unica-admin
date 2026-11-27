@@ -116,6 +116,17 @@ export const ADMIN_MENU_SEGMENTS: MenuSegment[] = [
     ]
   },
   {
+    label: 'Treinamento',
+    items: [
+      {
+        label: 'Videoaulas',
+        icon: 'ondemand_video',
+        route: '/painel/videoaulas',
+        platformAdminOnly: true
+      }
+    ]
+  },
+  {
     label: 'Financeiro',
     items: [
       { label: 'Financeiro', icon: 'payments', route: '/painel/financeiro', roles: ['ADMIN', 'OWNER', 'COMMERCIAL', 'MANAGER'] },

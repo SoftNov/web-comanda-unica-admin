@@ -33,7 +33,8 @@ export class FooterComponent {
       links: [
         { label: 'Recursos', fragment: 'recursos' },
         { label: 'Como Funciona', fragment: 'como-funciona' },
-        { label: 'Preços', fragment: 'precos' }
+        { label: 'Preços', fragment: 'precos' },
+        { label: 'Treinamento', route: '/treinamento' }
       ]
     },
     {

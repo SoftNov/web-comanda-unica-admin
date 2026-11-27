@@ -1,0 +1,192 @@
+<header class="page-header">
+  <h1 class="page-title">Videoaulas</h1>
+  <p class="page-subtitle">
+    Aulas de uso da plataforma, exibidas na página pública
+    <a href="/treinamento" target="_blank" rel="noopener">/treinamento</a>. Marque os perfis que cada aula atende:
+    quem clica em "Ver treinamento" no painel já vê as aulas do próprio perfil.
+  </p>
+</header>
+
+@if (success()) {
+  <div class="form-alert form-alert--success" role="status">
+    <span class="material-icons" aria-hidden="true">check_circle</span>
+    <span>{{ success() }}</span>
+  </div>
+}
+@if (listError()) {
+  <div class="form-alert form-alert--error" role="alert">
+    <span class="material-icons" aria-hidden="true">error_outline</span>
+    <span>{{ listError() }}</span>
+  </div>
+}
+
+<section class="card videos-card">
+  <div class="videos-card__header">
+    <div>
+      <h2 class="videos-card__title">Aulas cadastradas</h2>
+      <p class="field__hint">
+        Use links do YouTube (pode ser "Não listado"), do Vimeo ou de um arquivo .mp4. Aula oculta não aparece na página
+        de treinamento.
+      </p>
+    </div>
+    <button type="button" class="btn btn--primary btn--sm" appRipple (click)="openNew()">
+      <span class="material-icons" aria-hidden="true">add</span>
+      Nova videoaula
+    </button>
+  </div>
+
+  @if (isLoading() && videos().length === 0) {
+    <p class="field__hint">Carregando…</p>
+  } @else if (videos().length === 0) {
+    <div class="empty-state">
+      <span class="material-icons" aria-hidden="true">ondemand_video</span>
+      <p>Nenhuma videoaula cadastrada ainda.</p>
+      <p class="field__hint">Ex.: "Criando sua conta", "Garçom lançando o pedido".</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="videos-table">
+        <thead>
+          <tr>
+            <th class="videos-table__order">#</th>
+            <th>Aula</th>
+            <th>Perfis</th>
+            <th>Situação</th>
+            <th class="actions"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (video of videos(); track video.id) {
+            <tr [class.videos-table__row--inactive]="!video.active">
+              <td class="videos-table__order">{{ video.displayOrder }}</td>
+              <td>
+                <strong>{{ video.title }}</strong>
+                @if (video.description) {
+                  <span class="videos-table__description">{{ video.description }}</span>
+                }
+                <a class="videos-table__link" [href]="video.videoUrl" target="_blank" rel="noopener" [title]="video.videoUrl">
+                  <span class="material-icons" aria-hidden="true">open_in_new</span>
+                  {{ video.videoUrl }}
+                </a>
+              </td>
+              <td>
+                <span class="profile-tags">
+                  @for (code of video.profileCodes; track code) {
+                    <span class="profile-tag">{{ profileLabel(code) }}</span>
+                  } @empty {
+                    <span class="profile-tag profile-tag--all">Todos os perfis</span>
+                  }
+                </span>
+              </td>
+              <td>
+                <span class="status-pill" [class.status-pill--off]="!video.active">{{ video.active ? 'Publicada' : 'Oculta' }}</span>
+              </td>
+              <td class="actions">
+                <button type="button" class="icon-btn" title="Editar" aria-label="Editar" (click)="openEdit(video)">
+                  <span class="material-icons" aria-hidden="true">edit</span>
+                </button>
+                <button type="button" class="icon-btn" [title]="video.active ? 'Ocultar' : 'Publicar'"
+                        [attr.aria-label]="video.active ? 'Ocultar' : 'Publicar'" (click)="toggleActive(video)">
+                  <span class="material-icons" aria-hidden="true">{{ video.active ? 'toggle_on' : 'toggle_off' }}</span>
+                </button>
+                <button type="button" class="icon-btn icon-btn--danger" title="Excluir" aria-label="Excluir" (click)="remove(video)">
+                  <span class="material-icons" aria-hidden="true">delete</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<!-- Cadastro/edição -->
+@if (form(); as current) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal-card modal-card--wide card" role="dialog" aria-modal="true" aria-labelledby="video-form-title"
+         (click)="$event.stopPropagation()">
+      <div class="modal-card__header">
+        <h2 class="modal-card__title" id="video-form-title">{{ current.id ? 'Editar videoaula' : 'Nova videoaula' }}</h2>
+        <button type="button" class="icon-btn" (click)="closeForm()" aria-label="Fechar">
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form class="form-grid" (submit)="$event.preventDefault(); save()">
+        <div class="form-grid__field form-grid__field--full">
+          <label class="field__label" for="video-title">Título</label>
+          <input id="video-title" type="text" class="field__input" maxlength="150" placeholder="Garçom lançando o pedido"
+                 name="title" [ngModel]="current.title" (ngModelChange)="updateForm('title', $event)">
+        </div>
+
+        <div class="form-grid__field form-grid__field--full">
+          <label class="field__label" for="video-url">Link do vídeo</label>
+          <input id="video-url" type="url" class="field__input" maxlength="500" placeholder="https://youtu.be/..."
+                 name="videoUrl" [ngModel]="current.videoUrl" (ngModelChange)="updateForm('videoUrl', $event)">
+          @if (urlStatus(); as status) {
+            <span class="url-check" [class.url-check--bad]="!status.ok">
+              <span class="material-icons" aria-hidden="true">{{ status.ok ? 'check_circle' : 'error_outline' }}</span>
+              {{ status.text }}
+            </span>
+          }
+        </div>
+
+        <div class="form-grid__field form-grid__field--full">
+          <label class="field__label" for="video-description">
+            Descrição <span class="field__optional">(opcional)</span>
+          </label>
+          <input id="video-description" type="text" class="field__input" maxlength="500"
+                 placeholder="Como abrir a mesa, lançar itens e enviar para a cozinha"
+                 name="description" [ngModel]="current.description" (ngModelChange)="updateForm('description', $event)">
+        </div>
+
+        <div class="form-grid__field form-grid__field--full">
+          <span class="field__label" id="video-profiles-label">Perfis</span>
+          <div class="profile-options" role="group" aria-labelledby="video-profiles-label">
+            @for (profile of profiles; track profile.code) {
+              <label class="profile-option" [class.profile-option--on]="current.profileCodes.includes(profile.code)">
+                <input type="checkbox" [checked]="current.profileCodes.includes(profile.code)" (change)="toggleProfile(profile.code)">
+                <span class="material-icons" aria-hidden="true">
+                  {{ current.profileCodes.includes(profile.code) ? 'check_box' : 'check_box_outline_blank' }}
+                </span>
+                {{ profile.label }}
+              </label>
+            }
+          </div>
+          <span class="field__hint">Nenhum marcado = aula para todos os perfis.</span>
+        </div>
+
+        <div class="form-grid__field">
+          <label class="field__label" for="video-order">Ordem na página</label>
+          <input id="video-order" type="number" inputmode="numeric" class="field__input" min="0" max="9999" step="1"
+                 name="displayOrder" [ngModel]="current.displayOrder" (ngModelChange)="updateForm('displayOrder', $event)">
+        </div>
+
+        <div class="form-grid__field">
+          <span class="field__label" id="video-active-label">Situação</span>
+          <label class="switch">
+            <input type="checkbox" name="active" aria-labelledby="video-active-label"
+                   [ngModel]="current.active" (ngModelChange)="updateForm('active', $event)">
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span class="switch__text">{{ current.active ? 'Publicada' : 'Oculta' }}</span>
+          </label>
+        </div>
+
+        @if (formError()) {
+          <div class="form-alert form-alert--error form-grid__field--full" role="alert">
+            <span class="material-icons" aria-hidden="true">error_outline</span>
+            <span>{{ formError() }}</span>
+          </div>
+        }
+
+        <div class="modal-card__actions form-grid__field--full">
+          <button type="button" class="btn btn--ghost btn--sm" appRipple (click)="closeForm()">Cancelar</button>
+          <button type="submit" class="btn btn--primary btn--sm" appRipple [disabled]="isSaving()">
+            {{ isSaving() ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
